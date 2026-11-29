@@ -1,4 +1,10 @@
-const tz = "Asia/Ho_Chi_Minh";
+import { DEFAULT_FORUM_SETTINGS } from "@shared/forum-settings";
+
+// The forum's time zone (forum_settings.time_zone), set when the settings load (lib/forum.tsx).
+let tz = DEFAULT_FORUM_SETTINGS.timeZone;
+export const setTimeZone = (zone: string) => {
+  tz = zone;
+};
 const at = (day: string) => new Date(`${day}T12:00:00Z`);
 
 /** "Nov 25" */
@@ -8,9 +14,11 @@ export const weekday = (day: string) =>
   at(day).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" }).replace(",", "");
 /** "28 Jul 2026" */
 export const long = (day: string) => at(day).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-/** "6:00 pm" in Vietnam time */
+/** "6:00 pm" in the forum's time zone */
 export const time = (iso: string) =>
   new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: tz }).toLowerCase();
+/** The hour now (0–23) in the forum's time zone */
+export const hourNow = () => Number(new Date().toLocaleString("en-US", { hour: "numeric", hour12: false, timeZone: tz }));
 /** "TUE 25 NOV 2026" */
 export const stamp = (day: string) =>
   at(day).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).replace(",", "").toUpperCase();
