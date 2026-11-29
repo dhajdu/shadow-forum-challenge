@@ -4,6 +4,7 @@
 // No real agenda content lives here; text is placeholder only.
 import type { GoalStatus } from "@shared/database.types";
 import type { ForumProfile, LibraryDoc, Meeting, MeetingDoc, Season } from "@shared/forum";
+import type { ForumSettings } from "@shared/forum-settings";
 import type {
   ChatMessage,
   ForumMessage,
@@ -311,6 +312,20 @@ export const fixtures: Record<Persona, FixtureSet> = {
     chat: [],
     forumChat: [],
   },
+};
+
+/** The Shadow Forum's forum_settings row (migration 0033), the same for every persona. */
+export const forumSettings: ForumSettings = {
+  name: "The Shadow Forum",
+  shortName: "Shadow Forum",
+  organisation: "EO",
+  currency: "VND",
+  duesPerForum: 2_500_000,
+  timeZone: "Asia/Ho_Chi_Minh",
+  siteUrl: "https://eoshadowforum.com",
+  whoopEnabled: true,
+  coaches: {},
+  rosterNames: {},
 };
 
 export const goalSummaries = (set: FixtureSet): GoalSummary[] =>
