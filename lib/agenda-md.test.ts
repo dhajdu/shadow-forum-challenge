@@ -19,7 +19,7 @@ To slow down.
 **Aug 24**
 
 - Noah - hiring a COO
-  - ask Dave first
+  - ask Mia first
 
 # Learnings
 
@@ -33,9 +33,9 @@ describe("agenda Markdown helpers", () => {
   });
 
   it("names a member by one capitalised first name the parser accepts", () => {
-    assert.equal(topicName("Dave Hajdu"), "Dave");
-    assert.equal(topicName("  nam trung "), "Nam");
-    assert.equal(topicName("Đức Nguyễn"), "Duc");
+    assert.equal(topicName("Noah Reyes"), "Noah");
+    assert.equal(topicName("  mia archer "), "Mia");
+    assert.equal(topicName("Đông Phạm"), "Dong");
     assert.equal(topicName("123"), null);
     assert.equal(oneLine("  - **big**\nidea  "), "big idea");
   });
@@ -47,7 +47,7 @@ describe("agenda Markdown helpers", () => {
       ["2026-08-24", [["Noah", "hiring a COO"]]],
       ["2026-11-25", [["Mia", "pricing the new line"]]],
     ]);
-    assert.deepEqual(r.parking[0].topics[0].details, ["ask Dave first"]);
+    assert.deepEqual(r.parking[0].topics[0].details, ["ask Mia first"]);
     assert.deepEqual(r.learnings, ["Listen longer"]);
     assert.equal(r.purpose, "To slow down.");
     assert.equal(r.sections.length, 1);
