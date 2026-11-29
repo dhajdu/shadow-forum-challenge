@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls", "delegate_permission/common.get_login_creds"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.talentedge.shadowforum",
+      "sha256_cert_fingerprints": ["59:A7:3E:71:32:6A:61:42:9B:06:55:6D:9F:4D:78:BC:1D:D5:45:98:C5:E0:B6:A7:9C:18:15:32:AC:3E:FC:F4"]
+    }
+  }
+]
