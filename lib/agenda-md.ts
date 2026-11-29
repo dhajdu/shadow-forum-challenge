@@ -24,7 +24,7 @@ export function parkingLabel(heldOn: string): string {
 export function topicName(fullName: string): string | null {
   let first = fullName.trim().split(/\s+/)[0]?.replace(/[^\p{L}.'’]/gu, "") ?? "";
   first = first.charAt(0).toUpperCase() + first.slice(1);
-  // the parser wants an A-Z capital first: "Đức" → "Duc"
+  // the parser wants an A-Z capital first: "Đông" → "Dong"
   if (!/^[A-Z]/.test(first)) first = first.normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/g, "d").replace(/Đ/g, "D");
   return /^[A-Z][\p{L}.'’]*$/u.test(first) ? first : null;
 }
