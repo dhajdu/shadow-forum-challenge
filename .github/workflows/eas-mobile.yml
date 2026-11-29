@@ -25,7 +25,7 @@ on:
         options: [preview, production, development]
         default: preview
       submit:
-        description: "Submit a production iOS build to TestFlight (Android is never submitted from here yet)"
+        description: "Submit a production build: iOS to TestFlight, Android to Google Play internal testing"
         type: boolean
         default: false
       message:
@@ -78,7 +78,10 @@ jobs:
           ${{ inputs.submit && inputs.profile == 'production' && '--auto-submit' || '' }}
 
       # The Android upload keystore is generated and kept by EAS (expo.dev → Credentials), never on a laptop.
+      # Submits use the Google Play service-account key stored in EAS (Credentials → Android →
+      # Google Service Account Key for Play Store submissions). Play needs the first AAB uploaded by hand.
       - name: EAS Build (Android)
         if: inputs.action == 'build' && inputs.platform != 'ios'
         run: >
           eas build --platform android --profile "${{ inputs.profile }}" --non-interactive --no-wait
+          ${{ inputs.submit && inputs.profile == 'production' && '--auto-submit' || '' }}
