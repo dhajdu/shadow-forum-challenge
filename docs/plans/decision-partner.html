@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan: Coach, the decision partner · The Shadow Forum</title>
+<style>
+  :root { --bg:#06080f; --ink:#e8ecff; --muted:#8a93b2; --red:#ff4326; --blue:#2f7dff; --amber:#f5a524; --green:#57d38c;
+          --line:rgba(238,241,255,.12); --well:rgba(10,14,26,.5); --panel:#0c101c; --mono:ui-monospace,Menlo,monospace; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); line-height:1.6; }
+  a { color:var(--blue); }
+  .wrap { max-width:980px; margin:0 auto; padding:0 20px; }
+  header { padding:48px 0 32px; border-bottom:1px solid var(--line); background:radial-gradient(ellipse at 0% 0%, rgba(255,67,38,.18), transparent 55%), radial-gradient(ellipse at 100% 0%, rgba(47,125,255,.2), transparent 55%); }
+  .eyebrow { font-family:var(--mono); font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--muted); margin:0 0 10px; }
+  h1 { font-size:clamp(32px,5vw,52px); line-height:1.05; margin:0 0 12px; font-weight:900; letter-spacing:-.01em; }
+  header p { max-width:740px; margin:0; font-size:17px; color:#cdd5f5; }
+  .meta { margin-top:14px; font-family:var(--mono); font-size:13px; color:var(--muted); }
+  .short { border:1px solid var(--line); border-left:3px solid var(--red); border-radius:12px; padding:16px 20px; margin:28px 0 0; background:var(--well); }
+  .short h2 { font-size:18px; margin:0 0 6px; }
+  .short ul { margin:0; padding-left:20px; }
+  section { padding:40px 0 10px; border-bottom:1px solid var(--line); }
+  h2 { font-size:26px; margin:0 0 8px; }
+  h2 .d { font-family:var(--mono); font-size:13px; color:var(--red); border:1px solid var(--red); border-radius:6px; padding:2px 8px; margin-right:10px; vertical-align:4px; }
+  h3 { font-size:18px; margin:28px 0 8px; color:#cdd5f5; }
+  p, li { font-size:15.5px; }
+  .muted { color:var(--muted); }
+  .scroll { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; margin:12px 0 20px; font-size:14.5px; min-width:560px; }
+  th, td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); font-weight:500; }
+  code { font-family:var(--mono); font-size:13px; background:var(--well); border:1px solid var(--line); padding:1px 5px; border-radius:5px; }
+  .callout { border:1px solid var(--line); border-left:3px solid var(--blue); background:var(--well); padding:14px 18px; border-radius:10px; margin:16px 0; }
+  .callout.warn { border-left-color:var(--amber); }
+  .fast { border:1px solid var(--blue); border-radius:14px; padding:22px 24px; margin:16px 0; background:linear-gradient(135deg, rgba(255,67,38,.12), rgba(47,125,255,.14)); }
+  .fast strong { font-family:var(--mono); color:var(--muted); font-size:12px; letter-spacing:.2em; text-transform:uppercase; display:block; margin-bottom:6px; font-weight:500; }
+  .fast p { font-size:20px; margin:0; font-weight:600; }
+  .phase { border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin:12px 0; background:var(--well); }
+  .phase b { color:var(--blue); }
+  .tiers { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:14px 0 20px; }
+  @media (max-width:760px) { .tiers { grid-template-columns:1fr; } }
+  .tier { border:1px solid var(--line); border-radius:12px; padding:14px 16px; background:var(--well); }
+  .tier h4 { margin:0 0 4px; font-size:16px; }
+  .tier.t1 { border-color:var(--red); box-shadow:0 0 22px rgba(255,67,38,.18); }
+  .tier p { font-size:14px; margin:4px 0; }
+  ol.steps li { margin:7px 0; }
+  /* phone wireframes, Neon Noir */
+  .phones { display:grid; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); gap:24px 18px; margin:16px 0 28px; }
+  .ph { border:1.5px solid rgba(238,241,255,.25); border-radius:26px; padding:14px 11px 0; background:var(--panel); font-size:12px; line-height:1.38; display:flex; flex-direction:column; gap:7px; min-height:440px; overflow:hidden; }
+  .ph h5 { margin:0; font-size:17px; font-weight:900; letter-spacing:.02em; text-transform:uppercase; }
+  .ph .seg { display:flex; border:1px solid var(--line); border-radius:20px; overflow:hidden; font-size:11px; }
+  .ph .seg span { flex:1; text-align:center; padding:4px; color:var(--muted); } .ph .seg .on { background:rgba(47,125,255,.25); color:var(--ink); font-weight:700; }
+  .ph .bx { border:1px solid var(--line); border-radius:10px; padding:7px 8px; display:flex; flex-direction:column; gap:4px; background:var(--well); }
+  .ph .ln { border-top:1px solid var(--line); padding:6px 0 0; display:flex; justify-content:space-between; gap:6px; }
+  .ph .b { background:var(--blue); color:#fff; border-radius:10px; padding:7px; text-align:center; font-weight:700; }
+  .ph .o { border:1px solid var(--line); border-radius:10px; padding:5px; text-align:center; color:#cdd5f5; }
+  .ph .o.on { border-color:var(--red); color:var(--ink); box-shadow:0 0 10px rgba(255,67,38,.3); }
+  .ph .two { display:flex; gap:5px; } .ph .two > * { flex:1; }
+  .ph .lab { font-family:var(--mono); font-size:9.5px; letter-spacing:.18em; color:var(--muted); text-transform:uppercase; }
+  .ph .dim { color:var(--muted); }
+  .ph .red { color:var(--red); } .ph .grn { color:var(--green); } .ph .amb { color:var(--amber); }
+  .ph .top { display:flex; align-items:center; gap:6px; } .ph .top h5 { flex:1; }
+  .ph .ic { min-width:24px; height:24px; padding:0 5px; border-radius:12px; border:1px solid var(--line); font-size:9.5px; display:flex; align-items:center; justify-content:center; color:var(--muted); }
+  .ph .me { align-self:flex-end; background:rgba(47,125,255,.3); border-radius:12px 12px 3px 12px; padding:6px 8px; max-width:80%; }
+  .ph .you { align-self:flex-start; border:1px solid var(--line); background:var(--well); border-radius:12px 12px 12px 3px; padding:6px 8px; max-width:86%; }
+  .ph .bar { display:grid; grid-template-columns:1fr 72px 22px; gap:5px; align-items:center; }
+  .ph .trk { height:7px; background:rgba(238,241,255,.08); border-radius:4px; overflow:hidden; } .ph .trk i { display:block; height:100%; background:linear-gradient(90deg,var(--red),var(--blue)); }
+  .ph table { min-width:0; font-size:11px; margin:0; } .ph th, .ph td { padding:4px; } .ph th { font-size:9px; letter-spacing:.1em; }
+  .ph .tabs { margin:auto -11px 0; display:flex; border-top:1px solid var(--line); padding:8px 4px 10px; font-size:10px; color:var(--muted); }
+  .ph .tabs span { flex:1; text-align:center; } .ph .tabs .on { color:var(--blue); font-weight:700; }
+  .ph .strip { font-size:9.5px; color:var(--muted); border:1px solid var(--line); border-radius:20px; padding:3px 8px; text-align:center; } .ph .strip b { color:var(--red); }
+  .ph .card { margin-top:6px; border:1px solid var(--line); border-radius:8px; padding:6px; background:rgba(6,8,15,.6); display:flex; flex-direction:column; gap:4px; }
+  .cap { font-size:13px; color:var(--muted); margin:7px 2px 0; }
+  .cap b { color:var(--ink); }
+  footer { padding:28px 0 48px; color:var(--muted); font-size:14px; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <p class="eyebrow">Plan · The Shadow Forum · Ask tab</p>
+  <h1>Coach</h1>
+  <p>A private decision chatbot inside the Shadow Forum app. A few taps size the decision; then Coach takes over as a conversation and walks you through the method step by step, building your decision record as you talk. Big decisions can become a forum presentation brief. It asks questions; it never gives advice.</p>
+  <p class="meta">Drafted 18 Dec 2026 · Status: draft for Dave</p>
+</div></header>
+
+<main class="wrap">
+  <div class="short">
+    <h2>The short version</h2>
+    <ul>
+      <li>The <b>Ask</b> tab gets a second mode: <b>Ask · Decide</b>. No sixth tab.</li>
+      <li><b>Starts structured:</b> four taps size the decision into <b>Tier 1, 2 or 3</b>, so nobody uses tier 3 thinking for a tier 1 decision.</li>
+      <li><b>Then it is a chat.</b> Coach leads the conversation through the method in order: clear the noise, goals, 100 points on what matters, options, expected value, premortem, decide. It moves on only when a step is covered. No forms.</li>
+      <li>The decision record (the points, the options table, the premortem) fills in quietly beside the chat, and Coach drops small cards into the conversation when numbers help.</li>
+      <li>One tap turns a tier 1 decision into a <b>forum brief</b>, shown on the next forum's page for the members who may see that date. The same join-date rule as agendas.</li>
+      <li>It notes your <b>WHOOP recovery</b> on the day you decide, and in red recovery it suggests sleeping on a tier 1 call. Nobody else's app can do that.</li>
+      <li>Private by default: encrypted, owner-only under RLS, unreadable by admins and kept out of Ask and the MCP agenda search.</li>
+    </ul>
+  </div>
+
+  <!-- ============ 1. DEFINE ============ -->
+  <section id="define">
+    <h2><span class="d">D1</span>Define the problem</h2>
+    <p><b>Who feels it:</b> the seven Shadow Forum members, all founders, who make their biggest calls (a hire, a partner, a new market, an exit) alone between monthly forums.</p>
+    <ul>
+      <li><b>Big decisions get small thinking.</b> Founders decide fast by habit. That is right for reversible calls and expensive for the ones you cannot undo.</li>
+      <li><b>Forum time goes to framing.</b> A presenter who has not worked out the real issue, what they have ruled out and what they want from the forum spends half the presentation answering clarifying questions. That is seven founders' evening.</li>
+      <li><b>Nobody looks back.</b> Decisions are not reviewed, so no one learns whether a call was good or just lucky.</li>
+      <li><b>Good method, no habit.</b> Members know the ideas (size the decision, weigh what matters, think in odds, premortem) but nobody runs them alone at 11pm before a big call. A method only helps if something walks you through it.</li>
+    </ul>
+    <p><b>Why now:</b> the app already has everything around it: Ask with Claude, the join-date access rule, forum dates and agendas, WHOOP recovery, push, and an Expo iPhone app. Q1 2027 starts in two weeks and is a natural season to begin.</p>
+
+  </section>
+
+  <!-- ============ 2. DISCOVER ============ -->
+  <section id="discover">
+    <h2><span class="d">D2</span>Discover the data</h2>
+
+    <h3>What exists</h3>
+    <div class="scroll"><table>
+      <tr><th>Data</th><th>Where</th><th>Used for</th></tr>
+      <tr><td>Members and access</td><td><code>profiles</code> (<code>forum_joined_on</code>, <code>is_founding</code>, <code>is_admin</code>), <code>is_active_member()</code>, <code>member_can_see_date()</code></td><td>Owner checks; who may read a brief</td></tr>
+      <tr><td>Forums</td><td><code>meetings</code>, <code>meeting_docs</code>, <code>next_forum</code> in <code>lib/mcp.ts</code></td><td>"Your forum meets on 23 Jan: bring this?"; briefs on <code>/forum/[date]</code></td></tr>
+      <tr><td>Recovery</td><td><code>whoop_days</code></td><td>Recovery on the day of the decision</td></tr>
+      <tr><td>Push</td><td><code>push_devices</code>, <code>lib/push.ts</code></td><td>Review reminder, with nothing about the decision on the lock screen</td></tr>
+      <tr><td>Owner-only AI output</td><td><code>chat_messages</code>, <code>journal_analyses</code></td><td>The RLS pattern to copy</td></tr>
+      <tr><td>Encryption</td><td><code>lib/whoop/crypto.ts</code> (AES-256-GCM)</td><td>The same helper, with its own key</td></tr>
+      <tr><td>Model</td><td><code>claude-opus-5-5</code> in <code>app/api/ask/route.ts</code> and <code>lib/analyst.ts</code></td><td>Same model, same SDK</td></tr>
+    </table></div>
+
+    <h3>What is new: <code>supabase/migrations/0024_decisions.sql</code></h3>
+    <div class="scroll"><table>
+      <tr><th>Table</th><th>Fields</th><th>Notes</th></tr>
+      <tr><td><code>decisions</code></td><td><code>id</code>, <code>user_id</code>, <code>title_enc</code>, <code>tier</code> (1/2/3), <code>status</code> (open, decided, reviewed, dropped), <code>sizing</code> jsonb, <code>goals_enc</code>, <code>criteria</code> jsonb (label_enc, points), <code>options</code> jsonb (label_enc, scores, outcomes with probabilities), <code>premortem_enc</code>, <code>choice_enc</code>, <code>tripwire_enc</code>, <code>recovery_on_decision</code>, <code>decided_at</code>, <code>review_on</code>, <code>outcome_enc</code>, <code>outcome_rating</code>, <code>process_rating</code>, <code>created_at</code>, <code>updated_at</code></td><td>Words are encrypted; numbers stay plain so the arithmetic and counts work without decrypting.</td></tr>
+      <tr><td><code>decision_messages</code></td><td><code>id</code>, <code>decision_id</code>, <code>role</code>, <code>content_enc</code>, <code>step</code>, <code>created_at</code></td><td>The conversation. Deletable on its own; the decision card stays.</td></tr>
+      <tr><td><code>decision_briefs</code></td><td><code>id</code>, <code>decision_id</code>, <code>user_id</code>, <code>meeting_id</code>, <code>body_enc</code>, <code>shared_on</code>, <code>revoked_at</code></td><td>A frozen snapshot for one forum. Readable by active members who may see <code>shared_on</code>.</td></tr>
+      <tr><td><code>forum_votes</code>, <code>forum_vote_weights</code> (phase 3)</td><td>question, options, criteria, <code>opened_by</code>, <code>closes_at</code>; per member: <code>points</code> jsonb</td><td>Group calls (retreat, new member, kitty rules). Only totals are shown.</td></tr>
+    </table></div>
+
+    <h3>Privacy rules</h3>
+    <ul>
+      <li><b>RLS:</b> <code>decisions</code> and <code>decision_messages</code> are owner-only while active, like <code>chat_messages</code>. No <code>is_forum_admin()</code> policy: Dave as admin reads nothing through the app.</li>
+      <li><b>Briefs follow the agenda rule:</b> <code>is_active_member() and member_can_see_date(auth.uid(), shared_on) and revoked_at is null</code>. A newcomer never sees briefs from before their first forum.</li>
+      <li><b>Encrypted text:</b> AES-256-GCM with <code>DECISIONS_ENCRYPTION_KEY</code>, a different key from WHOOP's. The Supabase dashboard and backups show ciphertext. The honest limit: the server holds the key, and the privacy note says so.</li>
+      <li><b>Out of Ask and MCP search:</b> decisions are never chunked into <code>meeting_chunks</code> and never reach <code>search_agendas</code>. The MCP gets separate own-decision tools in phase 2.</li>
+      <li><b>Model provider:</b> Anthropic does not train on API data by default. Ask about zero data retention before members put real decisions in.</li>
+      <li><b>Delete is real:</b> one button removes the decision, its messages and its briefs. Not a soft delete.</li>
+    </ul>
+
+    <h3>Environment variables (<code>.env.example</code>, <code>.env.local</code> and Vercel, same PR)</h3>
+    <div class="scroll"><table>
+      <tr><th>Var</th><th>Purpose</th></tr>
+      <tr><td><code>ANTHROPIC_API_KEY</code></td><td>Exists</td></tr>
+      <tr><td><code>DECISIONS_ENCRYPTION_KEY</code></td><td>New. <code>openssl rand -base64 32</code>; never in the repo</td></tr>
+    </table></div>
+  </section>
+
+  <!-- ============ 3. DESIGN ============ -->
+  <section id="design">
+    <h2><span class="d">D3</span>Design the workflow</h2>
+
+    <h3>Step 0: size it</h3>
+    <p>Four taps: <b>can I undo it</b> · <b>what is at stake</b> (as a share of the company or of personal wealth) · <b>who is affected</b> (me, team, family) · <b>when must I decide</b>. Code turns the answers into a tier; the model explains it in one line; the member can overrule.</p>
+    <div class="tiers">
+      <div class="tier"><h4>Tier 3 · just decide</h4><p>Reversible, small, mostly you.</p><p class="muted">Two minutes. "What would you pick if you had to decide now? Do that and set a tripwire." The only tier where it nudges you to go fast.</p></div>
+      <div class="tier"><h4>Tier 2 · think lightly</h4><p>Costly to undo or real money, not company-defining.</p><p class="muted">Ten minutes: goals, top three criteria, three options, a gut probability each.</p></div>
+      <div class="tier t1"><h4>Tier 1 · full process</h4><p>Irreversible, or defines the company, family or life.</p><p class="muted">The guided session below, over one sitting or several. Offers a forum brief at the end.</p></div>
+    </div>
+
+    <h3>After sizing: Coach takes over as a chat</h3>
+    <p>Sizing is the only structured part. From then on the member is in an ordinary chat with Coach, and <b>Coach leads it</b>: it knows the method, asks one question at a time, and walks the member through the steps below in order. A thin strip at the top of the chat shows where they are (Noise · Goals · Points · Options · Odds · Premortem · Decide); tapping it opens the record so far.</p>
+    <ul>
+      <li><b>It moves on only when a step is covered.</b> Each step has a "done when" test (Points: what matters is named and adds to 100; Options: at least three, one of them new). If the member drifts, Coach notes it and brings them back.</li>
+      <li><b>The member talks; Coach does the paperwork.</b> "Growth matters most, then cash, family maybe 20" is enough. Coach turns it into the 100 points and drops a small card into the chat to confirm or nudge. Same for the options table.</li>
+      <li><b>Going back is allowed.</b> "Actually, brand matters more" reopens Points, and Coach recalculates the table.</li>
+      <li><b>Pause and resume.</b> A tier 1 decision can run over days; Coach opens the next sitting with a two-line recap and the next question.</li>
+      <li><b>Tier 2</b> is the same chat, shortened: goals, top three things that matter, three options, a gut probability each. <b>Tier 3</b> is two messages.</li>
+    </ul>
+
+    <h3>The method Coach walks through (tier 1)</h3>
+    <ol class="steps">
+      <li><b>Clear the noise.</b> What story are you telling yourself? What are you afraid of? What have you already ruled out, and why? What would you pick if nobody would ever know?</li>
+      <li><b>Goals.</b> What does success look like in three years? Which goals does this serve, and which does it put at risk?</li>
+      <li><b>Points.</b> What matters (cash, family time, team, control, health), with <b>100 points</b> spread across it. Said in words; Coach shows the bars as a card.</li>
+      <li><b>Options.</b> At least three, including "do nothing" and one the member had not thought of.</li>
+      <li><b>Odds.</b> Option by option, Coach asks how each does on what matters and what the best, likely and worst outcomes are, with rough odds. <b>Code</b> computes the weighted fit and the expected value, and Coach posts the table in the chat; the model only talks about it.</li>
+      <li><b>Premortem.</b> "It is 18 months from now and this went badly. What happened?" Each reason becomes a risk with an early sign.</li>
+      <li><b>Decide, or name what would decide it.</b> A choice with a tripwire, or the one fact that would change the answer and how to get it. Look-back date defaults to 90 days.</li>
+    </ol>
+
+    <h3>How Coach behaves</h3>
+    <ul>
+      <li><b>Questions, not advice.</b> Never "you should". It reflects back and points at contradictions: "You gave family 30 points, but every option you like costs evenings."</li>
+      <li><b>One question at a time</b>, short replies, warm and direct.</li>
+      <li><b>The server holds the method.</b> Coach fills the record through tools (<code>save_goals</code>, <code>save_points</code>, <code>save_options</code>, <code>save_premortem</code>, <code>save_choice</code>, <code>next_step</code>). The server keeps the current step and refuses <code>next_step</code> until that step's record is complete, so the method holds even if the model wanders.</li>
+      <li><b>Arithmetic in code:</b> <code>lib/decide/ev.ts</code> refuses to run until points total 100 and probabilities total 1.</li>
+      <li><b>Body awareness:</b> if today's recovery is red, a tier 1 session ends with "your recovery is 28% today; want to decide tomorrow?" Recovery is stored on the decision, so the look-back can show whether red-day decisions age worse.</li>
+      <li><b>Your history only:</b> it can see your own past decisions (titles, tiers, ratings) to ask "last time you hired fast, how did that go?". Nothing from other members, and not the agendas.</li>
+      <li><b>Safety:</b> talk of self-harm, crisis or abuse stops the process, gets a caring reply and Vietnam help lines. Legal, tax and medical questions get "worth asking a professional".</li>
+    </ul>
+
+    <h3>Forum brief</h3>
+    <p>From any tier 1 decision: the issue in one sentence, background, what is at stake, what I have considered, where I am leaning, <b>what I want from the forum</b> (experiences, not advice), and my deadline. The member edits it and attaches it to the next forum. It shows on that forum's page in a "Decisions coming to forum" block, and the agenda builder can pull it into the presentation slot. The chat, scores and premortem stay private unless the member adds them.</p>
+
+    <h3>Look-back</h3>
+    <p>On the review date a push says only "Time to look back at a decision". The member writes what happened and rates the <b>outcome</b> and <b>the way they decided</b> apart, since a good decision can meet bad luck. Once a quarter, the member sees their own pattern: tier 1s decided fast versus slow, on green days versus red, and how each aged.</p>
+
+    <h3>Forum votes (phase 3)</h3>
+    <p>For calls the forum makes together (retreat venue, admitting a member, kitty rules): the admin sets the question, options and criteria; each member privately spreads 100 points and scores the options; the forum sees the combined table and <b>where members disagree most</b>, which is the conversation to have in the room.</p>
+
+    <h3>Wireframes: iPhone (Expo, <code>mobile/</code>). Web <code>/ask?mode=decide</code> uses the same steps, wider.</h3>
+    <div class="phones">
+      <div>
+        <div class="ph">
+          <div class="top"><h5>Ask</h5><span class="ic">+</span></div>
+          <div class="seg"><span>Ask</span><span class="on">Decide</span></div>
+          <div class="b">What are you deciding?</div>
+          <div class="lab">Open</div>
+          <div class="bx"><b>Open a Hanoi office</b><span class="dim">Tier 1 · step 4 of 7 · forum 23 Jan</span></div>
+          <div class="bx"><b>Replace the CFO</b><span class="dim">Tier 1 · decided · look back 12 Mar</span></div>
+          <div class="lab">Recent</div>
+          <div class="bx"><b>New CRM vendor</b><span class="dim">Tier 3 · decided in 2 min</span></div>
+          <div class="ln"><span class="dim">Only you can see these.</span></div>
+          <div class="tabs"><span>Home</span><span>Forum</span><span>Contest</span><span class="on">Ask</span><span>Me</span></div>
+        </div>
+        <p class="cap"><b>1. Decide mode.</b> Open decisions first, with the forum date.</p>
+      </div>
+      <div>
+        <div class="ph">
+          <div class="top"><span class="ic">‹</span><h5>Size it</h5></div>
+          <div class="me">Whether to open an office in Hanoi</div>
+          <div class="lab">Can you undo it?</div>
+          <div class="two"><div class="o">Easily</div><div class="o">Costly</div><div class="o on">Hardly</div></div>
+          <div class="lab">What's at stake?</div>
+          <div class="two"><div class="o">&lt;1%</div><div class="o">1–10%</div><div class="o on">&gt;10%</div></div>
+          <div class="lab">Who is affected?</div>
+          <div class="two"><div class="o">Me</div><div class="o on">Team</div><div class="o on">Family</div></div>
+          <div class="bx"><b class="red">TIER 1 · FULL PROCESS</b><span class="dim">Hard to undo, over 10% of the company, touches team and family.</span></div>
+          <div class="two"><div class="o">It's smaller</div><div class="b">Start</div></div>
+          <div class="tabs"><span>Home</span><span>Forum</span><span>Contest</span><span class="on">Ask</span><span>Me</span></div>
+        </div>
+        <p class="cap"><b>2. Size it.</b> Code scores; you can overrule.</p>
+      </div>
+      <div>
+        <div class="ph">
+          <div class="top"><span class="ic">‹</span><h5>Coach</h5><span class="ic">Record</span></div>
+          <div class="strip"><b>Noise</b> · Goals · Points · Options · Odds · Premortem · Decide</div>
+          <div class="you">Tier 1, so let's take it properly. Before we weigh anything: what have you already ruled out, and why?</div>
+          <div class="me">Partnering. I don't trust a partner with the brand.</div>
+          <div class="you">This partner, or any partner? You said the same about the CFO in October.</div>
+          <div class="me">…any partner, I think.</div>
+          <div class="you">Worth keeping in view. What are you most afraid happens if Hanoi fails?</div>
+          <div class="ln"><span class="dim">Type your answer…</span><span>➤</span></div>
+          <div class="tabs"><span>Home</span><span>Forum</span><span>Contest</span><span class="on">Ask</span><span>Me</span></div>
+        </div>
+        <p class="cap"><b>3. Chat.</b> Coach leads; the strip shows the step.</p>
+      </div>
+      <div>
+        <div class="ph">
+          <div class="top"><span class="ic">‹</span><h5>Coach</h5><span class="ic">Record</span></div>
+          <div class="strip">Noise · Goals · <b>Points</b> · Options · Odds · Premortem · Decide</div>
+          <div class="me">Growth most, then cash. Family maybe 20. Team and brand the rest.</div>
+          <div class="you">Here's how I heard it. Adjust anything.
+            <div class="card">
+              <div class="bar"><span>Growth</span><span class="trk"><i style="width:35%"></i></span><b>35</b></div>
+              <div class="bar"><span>Cash</span><span class="trk"><i style="width:25%"></i></span><b>25</b></div>
+              <div class="bar"><span>Family</span><span class="trk"><i style="width:20%"></i></span><b>20</b></div>
+              <div class="bar"><span>Team</span><span class="trk"><i style="width:15%"></i></span><b>15</b></div>
+              <div class="bar"><span>Brand</span><span class="trk"><i style="width:5%"></i></span><b>5</b></div>
+            </div>
+          </div>
+          <div class="you">Brand got 5, yet it's why you ruled out partners. Which is true?</div>
+          <div class="ln"><span class="dim">Type your answer…</span><span>➤</span></div>
+          <div class="tabs"><span>Home</span><span>Forum</span><span>Contest</span><span class="on">Ask</span><span>Me</span></div>
+        </div>
+        <p class="cap"><b>4. Points.</b> Said in words; Coach turns it into a card.</p>
+      </div>
+      <div>
+        <div class="ph">
+          <div class="top"><span class="ic">‹</span><h5>Coach</h5><span class="ic">Record</span></div>
+          <div class="strip">Noise · Goals · Points · Options · <b>Odds</b> · Premortem · Decide</div>
+          <div class="you">With your odds, here's where the four options land.
+            <div class="card">
+              <table>
+                <tr><th>Option</th><th>Fit</th><th>EV · 3y</th></tr>
+                <tr><td>Own office</td><td>6.1</td><td>+$180k</td></tr>
+                <tr><td>Partner</td><td>7.4</td><td>+$140k</td></tr>
+                <tr><td>Remote team</td><td>6.8</td><td>+$90k</td></tr>
+                <tr><td>Do nothing</td><td>4.2</td><td>$0</td></tr>
+              </table>
+            </div>
+          </div>
+          <div class="you">Own office wins on money but fits worst with what you said matters. What would close that gap?</div>
+          <div class="ln"><span class="dim">Type your answer…</span><span>➤</span></div>
+          <div class="tabs"><span>Home</span><span>Forum</span><span>Contest</span><span class="on">Ask</span><span>Me</span></div>
+        </div>
+        <p class="cap"><b>5. Odds.</b> Code does the maths; Coach asks about it.</p>
+      </div>
+      <div>
+        <div class="ph">
+          <div class="top"><span class="ic">‹</span><h5>Decision</h5></div>
+          <div class="bx"><span class="lab">I decided</span><b>Partner in Hanoi, 12-month pilot</b></div>
+          <div class="bx"><span class="lab">Tripwire</span>Stop if fewer than 3 clients by Sept</div>
+          <div class="bx"><span class="lab">Top risk</span>Partner bends the brand. Sign: first off-brand proposal.</div>
+          <div class="bx"><span class="lab">Recovery today</span><span class="amb">54% · yellow</span></div>
+          <div class="bx"><span class="lab">Look back</span>18 Mar 2027</div>
+          <div class="b">Bring it to forum</div>
+          <div class="o">Delete everything</div>
+          <div class="tabs"><span>Home</span><span>Forum</span><span>Contest</span><span class="on">Ask</span><span>Me</span></div>
+        </div>
+        <p class="cap"><b>6. Decision card.</b> Tripwire, risk, recovery, look-back.</p>
+      </div>
+      <div>
+        <div class="ph">
+          <div class="top"><span class="ic">‹</span><h5>Forum brief</h5></div>
+          <div class="bx"><span class="lab">The issue</span>Do I open Hanoi with a partner when I've never trusted one?</div>
+          <div class="bx"><span class="lab">From you I want</span>Experiences of handing your brand to someone else.</div>
+          <div class="bx"><span class="lab">Leaning</span>Partner, 12-month pilot</div>
+          <div class="dim">Not included: chat, scores, premortem. Add?</div>
+          <div class="bx"><b>Forum · Fri 23 Jan</b><span class="dim">Members who may see that forum can read it. Revoke any time.</span></div>
+          <div class="b">Attach to 23 Jan</div>
+          <div class="tabs"><span>Home</span><span class="on">Forum</span><span>Contest</span><span>Ask</span><span>Me</span></div>
+        </div>
+        <p class="cap"><b>7. Brief.</b> A frozen snapshot on the forum page.</p>
+      </div>
+      <div>
+        <div class="ph">
+          <div class="top"><span class="ic">‹</span><h5>Look back</h5></div>
+          <div class="bx"><b>Partner in Hanoi</b><span class="dim">Decided 18 Dec · 90 days ago</span></div>
+          <div class="lab">What happened?</div>
+          <div class="bx dim">2 clients; partner strong on sales…</div>
+          <div class="lab">Outcome</div>
+          <div class="two"><div class="o">1</div><div class="o">2</div><div class="o on">3</div><div class="o">4</div><div class="o">5</div></div>
+          <div class="lab">The way I decided</div>
+          <div class="two"><div class="o">1</div><div class="o">2</div><div class="o">3</div><div class="o on">4</div><div class="o">5</div></div>
+          <div class="dim">Good process, average luck. That's allowed.</div>
+          <div class="b">Save</div>
+          <div class="tabs"><span>Home</span><span>Forum</span><span>Contest</span><span class="on">Ask</span><span>Me</span></div>
+        </div>
+        <p class="cap"><b>8. Look-back.</b> Outcome and process rated apart.</p>
+      </div>
+    </div>
+
+    <h3>Change list</h3>
+    <div class="scroll"><table>
+      <tr><th>Where</th><th>Change</th></tr>
+      <tr><td><code>supabase/migrations/0024_decisions.sql</code></td><td>Tables, RLS as above, no admin policies</td></tr>
+      <tr><td><code>lib/decide/</code></td><td><code>crypto.ts</code> (wraps the WHOOP helper with its own key), <code>sizing.ts</code>, <code>ev.ts</code>, <code>prompt.ts</code>, <code>tools.ts</code>, <code>session.ts</code> (model call, modelled on <code>app/api/ask/route.ts</code>), <code>brief.ts</code></td></tr>
+      <tr><td><code>app/api/decide/</code></td><td>Routes for list, create, turn, save step, brief, revoke, look-back, delete; on the member's own session, used by web and app</td></tr>
+      <tr><td><code>app/(app)/ask/</code></td><td>Ask · Decide switch; decide list, session and card; CSS module with tokens only</td></tr>
+      <tr><td><code>app/(app)/forum/[date]/</code></td><td>"Decisions coming to forum" block</td></tr>
+      <tr><td><code>mobile/src/app/(tabs)/ask</code>, <code>forum/[date].tsx</code></td><td>The screens above, same API</td></tr>
+      <tr><td><code>app/api/cron/</code></td><td>Daily look-back push for decisions whose <code>review_on</code> is today</td></tr>
+      <tr><td><code>lib/mcp.ts</code> (phase 2)</td><td><code>my_decisions</code>, <code>get_my_decision</code> (read only, owner only)</td></tr>
+      <tr><td><code>docs/design-system.md</code></td><td>Add the points bar and option table to the Components table</td></tr>
+      <tr><td>Tests</td><td><code>ev</code>, <code>sizing</code>, <code>crypto</code>; RLS: another member, an admin and a newcomer read nothing they should not; prompt tests (no "you should", crisis reply, never names another member)</td></tr>
+    </table></div>
+
+    <h3>Build phases (one PR each)</h3>
+    <div class="phase"><b>Phase 1 · Decide on the web.</b> Sizing, tiers 3/2/1, the card, the EV table, delete. Dave uses it for two weeks before the others.</div>
+    <div class="phase"><b>Phase 2 · Forum and iPhone.</b> Briefs on the forum page, look-back push, recovery, Decide in the Expo app (EAS Update if JS-only), MCP read tools.</div>
+    <div class="phase"><b>Phase 3 · Forum votes.</b> Only if the forum asks for it after Q1.</div>
+  </section>
+
+  <!-- ============ 4. ROI ============ -->
+  <section id="roi">
+    <h2><span class="d">D4</span>Determine the ROI</h2>
+    <div class="fast"><strong>FAST goal</strong><p>By the end of the Q1 2027 season (31 March), every Shadow Forum member has taken at least one tier 1 decision with Coach, and every forum from February on has at least one presentation that started from a brief.</p></div>
+    <div class="scroll"><table>
+      <tr><th>Measure</th><th>Target</th><th>How we see it</th></tr>
+      <tr><td>Members with a tier 1 decision</td><td>7 of 7 by 31 Mar</td><td>Counts from <code>decisions</code>; no content</td></tr>
+      <tr><td>Forums with a brief-led presentation</td><td>Feb and Mar: yes</td><td><code>decision_briefs</code> by <code>meeting_id</code></td></tr>
+      <tr><td>Presenter clarity, self-rated after forum</td><td>4+ out of 5</td><td>One question on the brief the day after</td></tr>
+      <tr><td>Look-backs done when due</td><td>60%</td><td><code>status = 'reviewed'</code></td></tr>
+      <tr><td>Privacy incidents</td><td>Zero</td><td>RLS tests in CI</td></tr>
+    </table></div>
+    <h3>The return</h3>
+    <ul>
+      <li><b>Members:</b> one better tier 1 decision a year is worth more than everything else in the app. It cannot be counted directly, so the look-back ratings stand in for it.</li>
+      <li><b>The forum:</b> presentations start at the real issue, so the meeting goes to experience sharing, not clarifying questions.</li>
+      <li><b>Dave:</b> a working, forum-native decision tool that can later go into EO Vietnam's app for every forum, proven on seven people first.</li>
+      <li><b>Cost:</b> a tier 1 session is a few long conversations with Opus. Measure the cost per session in phase 1 before anyone else uses it.</li>
+    </ul>
+  </section>
+
+  <!-- ============ 5. DONE ============ -->
+  <section id="done">
+    <h2><span class="d">D5</span>Definition of Done</h2>
+    <ul>
+      <li>Each phase merged to <code>main</code> through a PR; Vercel deploys <code>https://eoshadowforum.com/ask?mode=decide</code>. No CLI deploys.</li>
+      <li>iPhone screens shipped through the EAS workflow; JS-only fixes as EAS Updates.</li>
+      <li>Migration <code>0024</code> applied; RLS tests show another member, an admin and a newcomer read only what they should.</li>
+      <li>Raw rows show ciphertext for every <code>_enc</code> column (test reads the row with the service role).</li>
+      <li><code>ev.ts</code> and <code>sizing.ts</code> unit-tested, including totals that do not add up.</li>
+      <li><code>npm run typecheck</code> and <code>npm run lint</code> pass; tokens only in the new CSS.</li>
+      <li><code>DECISIONS_ENCRYPTION_KEY</code> in <code>.env.example</code>, <code>.env.local</code> and Vercel.</li>
+      <li>All seven members have used it once, and the measures above are reported at the end of Q1.</li>
+    </ul>
+    <h3>What people need to understand</h3>
+    <ul>
+      <li><b>Members:</b> a short "How private is this?" note on the Decide screen: only you see it; the forum sees a brief only if you attach one; admins cannot read it; text is encrypted; the server holds the key; delete is permanent.</li>
+      <li><b>The forum:</b> a brief is optional and does not replace the presentation protocol. The forum still shares experience, not advice.</li>
+      <li><b>Credit:</b> a "Where the thinking comes from" line under the Decide screen.</li>
+    </ul>
+    <h3>Where the thinking comes from</h3>
+    <p class="muted">Sizing and reversibility: Jeff Bezos (one-way and two-way doors), Dave Snowden (Cynefin). Clearing the noise: Robert Kegan and Lisa Lahey, Jennifer Garvey Berger. Fast and slow thinking, biases: Daniel Kahneman and Amos Tversky. Goals, weights, options and expected value: Howard Raiffa and Ralph Keeney, <i>Smart Choices</i>. Premortem: Gary Klein. Judging the decision apart from the outcome: Annie Duke.</p>
+  </section>
+
+  <footer>Open questions for Dave: (1) does every member get it from day one, or Dave first for two weeks; (2) the name "Coach" sits next to "Your coach" on Goals (the peer coach); keep both, or call the bot something else; (3) is phase 3 wanted.</footer>
+</main>
+</body>
+</html>

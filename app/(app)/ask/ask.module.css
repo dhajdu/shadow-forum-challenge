@@ -1,3 +1,5 @@
 /* Ask: the assistant fills the card; the chat scrolls inside it. */
 .card { max-width: 760px; }
 .card :global(.chat) { max-height: calc(100dvh - 330px); min-height: 220px; }
+.modes { max-width: 760px; margin-bottom: var(--sp-12); }
+.modes a { text-decoration: none; }

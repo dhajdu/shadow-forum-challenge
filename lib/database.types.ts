@@ -19,6 +19,8 @@ export type MeetingKind = "forum" | "away" | "retreat" | "kickoff" | "social";
 export type MeetingStatus = "planned" | "held";
 export type LibraryAudience = "all" | "founding";
 export type PushPlatform = "ios" | "android";
+export type DecisionStatus = "open" | "decided" | "reviewed" | "dropped";
+export type DecisionStep = "noise" | "goals" | "points" | "options" | "odds" | "premortem" | "decide";
 export type { ContestScoring };
 
 type G = Generated["public"];
@@ -42,6 +44,9 @@ type Tables = Patch<
     library_docs: RowPatch<"library_docs", { audience: LibraryAudience | null }>;
     push_devices: RowPatch<"push_devices", { platform: PushPlatform }>;
     chat_messages: RowPatch<"chat_messages", { role: "user" | "assistant" }>;
+    decisions: RowPatch<"decisions", { status: DecisionStatus; step: DecisionStep; tier: 1 | 2 | 3 }>;
+    decision_messages: RowPatch<"decision_messages", { role: "user" | "assistant" | "card"; step: DecisionStep }>;
+    decision_method_steps: RowPatch<"decision_method_steps", { key: DecisionStep }>;
     meeting_chunks: Patch<T["meeting_chunks"], { Insert: Patch<T["meeting_chunks"]["Insert"], { held_on?: string } > }>;
   }
 >;
