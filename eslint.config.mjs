@@ -10,8 +10,8 @@ const compat = new FlatCompat({ baseDirectory: __dirname });
 const eslintConfig = [
   ...compat.extends("next/core-web-vitals", "next/typescript"),
   {
-    // Ask and MCP answer a member, so they run on that member's session only.
-    files: ["app/api/ask/**", "app/api/mcp/**", "lib/ask.ts", "lib/mcp.ts"],
+    // Ask, MCP and Decide answer a member, so they run on that member's session only.
+    files: ["app/api/ask/**", "app/api/mcp/**", "app/api/decide/**", "lib/ask.ts", "lib/mcp.ts", "lib/decide/**"],
     rules: {
       "no-restricted-imports": [
         "error",

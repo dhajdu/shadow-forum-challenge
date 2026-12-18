@@ -58,6 +58,18 @@ isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "chat_reports_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "race_standings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "chat_reports_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "season_standings"
+      referencedColumns: ["user_id"]
+    },{
       foreignKeyName: "chat_reports_message_id_fkey"
       columns: ["message_id"]
 isOneToOne: false
@@ -70,11 +82,35 @@ isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "chat_reports_reporter_id_fkey"
+      columns: ["reporter_id"]
+isOneToOne: false
+      referencedRelation: "race_standings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "chat_reports_reporter_id_fkey"
+      columns: ["reporter_id"]
+isOneToOne: false
+      referencedRelation: "season_standings"
+      referencedColumns: ["user_id"]
+    },{
       foreignKeyName: "chat_reports_resolved_by_fkey"
       columns: ["resolved_by"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "chat_reports_resolved_by_fkey"
+      columns: ["resolved_by"]
+isOneToOne: false
+      referencedRelation: "race_standings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "chat_reports_resolved_by_fkey"
+      columns: ["resolved_by"]
+isOneToOne: false
+      referencedRelation: "season_standings"
+      referencedColumns: ["user_id"]
     }
                   ]
                 },"coaching_notes": {
@@ -241,6 +277,140 @@ isOneToOne: false
       referencedColumns: ["user_id"]
     },{
       foreignKeyName: "contest_fines_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "season_standings"
+      referencedColumns: ["user_id"]
+    }
+                  ]
+                },"decision_briefs": {
+                  Row: {
+                    "body_enc": string,"created_at": string,"decision_id": string,"id": string,"meeting_id": string,"revoked_at": string | null,"shared_on": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body_enc": string,"created_at"?: string,"decision_id": string,"id"?: string,"meeting_id": string,"revoked_at"?: string | null,"shared_on": string,"user_id": string
+                  }
+                  Update: {
+                    "body_enc"?: string,"created_at"?: string,"decision_id"?: string,"id"?: string,"meeting_id"?: string,"revoked_at"?: string | null,"shared_on"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "decision_briefs_decision_id_fkey"
+      columns: ["decision_id"]
+isOneToOne: false
+      referencedRelation: "decisions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "decision_briefs_meeting_id_fkey"
+      columns: ["meeting_id"]
+isOneToOne: false
+      referencedRelation: "meetings"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "decision_briefs_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "decision_briefs_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "race_standings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "decision_briefs_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "season_standings"
+      referencedColumns: ["user_id"]
+    }
+                  ]
+                },"decision_messages": {
+                  Row: {
+                    "content_enc": string,"created_at": string,"decision_id": string,"id": string,"role": string,"step": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "content_enc": string,"created_at"?: string,"decision_id": string,"id"?: string,"role": string,"step": string,"user_id": string
+                  }
+                  Update: {
+                    "content_enc"?: string,"created_at"?: string,"decision_id"?: string,"id"?: string,"role"?: string,"step"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "decision_messages_decision_id_fkey"
+      columns: ["decision_id"]
+isOneToOne: false
+      referencedRelation: "decisions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "decision_messages_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "decision_messages_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "race_standings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "decision_messages_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "season_standings"
+      referencedColumns: ["user_id"]
+    }
+                  ]
+                },"decision_method_steps": {
+                  Row: {
+                    "done_when": string,"key": string,"label": string,"method": string,"nudges": (string)[],"position": number,"purpose": string,"questions": (string)[],"tier2_questions": (string)[],"tiers": (number)[],"turn_budget": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "done_when": string,"key": string,"label": string,"method": string,"nudges": (string)[],"position": number,"purpose": string,"questions": (string)[],"tier2_questions"?: (string)[],"tiers": (number)[],"turn_budget": number,"updated_at"?: string
+                  }
+                  Update: {
+                    "done_when"?: string,"key"?: string,"label"?: string,"method"?: string,"nudges"?: (string)[],"position"?: number,"purpose"?: string,"questions"?: (string)[],"tier2_questions"?: (string)[],"tiers"?: (number)[],"turn_budget"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"decisions": {
+                  Row: {
+                    "choice_enc": string | null,"created_at": string,"criteria": NonNullable<Json>,"decided_at": string | null,"deciding_fact_enc": string | null,"goals_enc": string | null,"id": string,"noise_enc": string | null,"options": NonNullable<Json>,"outcome_enc": string | null,"outcome_rating": number | null,"premortem_enc": string | null,"process_rating": number | null,"recovery_on_decision": number | null,"review_on": string | null,"sizing": NonNullable<Json>,"status": string,"step": string,"tier": number,"title_enc": string,"tripwire_enc": string | null,"unit": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "choice_enc"?: string | null,"created_at"?: string,"criteria"?: NonNullable<Json>,"decided_at"?: string | null,"deciding_fact_enc"?: string | null,"goals_enc"?: string | null,"id"?: string,"noise_enc"?: string | null,"options"?: NonNullable<Json>,"outcome_enc"?: string | null,"outcome_rating"?: number | null,"premortem_enc"?: string | null,"process_rating"?: number | null,"recovery_on_decision"?: number | null,"review_on"?: string | null,"sizing"?: NonNullable<Json>,"status"?: string,"step": string,"tier": number,"title_enc": string,"tripwire_enc"?: string | null,"unit"?: string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "choice_enc"?: string | null,"created_at"?: string,"criteria"?: NonNullable<Json>,"decided_at"?: string | null,"deciding_fact_enc"?: string | null,"goals_enc"?: string | null,"id"?: string,"noise_enc"?: string | null,"options"?: NonNullable<Json>,"outcome_enc"?: string | null,"outcome_rating"?: number | null,"premortem_enc"?: string | null,"process_rating"?: number | null,"recovery_on_decision"?: number | null,"review_on"?: string | null,"sizing"?: NonNullable<Json>,"status"?: string,"step"?: string,"tier"?: number,"title_enc"?: string,"tripwire_enc"?: string | null,"unit"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "decisions_step_fkey"
+      columns: ["step"]
+isOneToOne: false
+      referencedRelation: "decision_method_steps"
+      referencedColumns: ["key"]
+    },{
+      foreignKeyName: "decisions_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "decisions_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "race_standings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "decisions_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "season_standings"
@@ -938,11 +1108,35 @@ isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "member_blocks_blocked_id_fkey"
+      columns: ["blocked_id"]
+isOneToOne: false
+      referencedRelation: "race_standings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "member_blocks_blocked_id_fkey"
+      columns: ["blocked_id"]
+isOneToOne: false
+      referencedRelation: "season_standings"
+      referencedColumns: ["user_id"]
+    },{
       foreignKeyName: "member_blocks_blocker_id_fkey"
       columns: ["blocker_id"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
+    },{
+      foreignKeyName: "member_blocks_blocker_id_fkey"
+      columns: ["blocker_id"]
+isOneToOne: false
+      referencedRelation: "race_standings"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "member_blocks_blocker_id_fkey"
+      columns: ["blocker_id"]
+isOneToOne: false
+      referencedRelation: "season_standings"
+      referencedColumns: ["user_id"]
     }
                   ]
                 },"penalties": {
@@ -1298,7 +1492,7 @@ isOneToOne: false
           Views: {
             "meeting_docs": {
                   Row: {
-                    "body_md": string | null,"created_at": string | null,"id": string | null,"meeting_id": string | null,"source_updated_at": string | null,"title": string | null
+                    "body_md": string | null,"created_at": string,"id": string,"meeting_id": string,"source_updated_at": string | null,"title": string
                   }
                   ComputedFields: never
                   Insert: {
@@ -1318,7 +1512,7 @@ isOneToOne: false
                   ]
                 },"race_standings": {
                   Row: {
-                    "all_avg": number | null,"all_days": number | null,"contest_avg": number | null,"contest_days": number | null,"contest_missed": number | null,"full_name": string | null,"last_data_day": string | null,"last_day": string | null,"season_id": string | null,"user_id": string | null
+                    "all_avg": number | null,"all_days": number | null,"contest_avg": number | null,"contest_days": number | null,"contest_missed": number | null,"full_name": string | null,"last_data_day": string | null,"last_day": string | null,"season_id": string,"user_id": string
                   }
                   ComputedFields: never
                   Relationships: [
@@ -1326,7 +1520,7 @@ isOneToOne: false
                   ]
                 },"season_goal_board": {
                   Row: {
-                    "checkins": Json | null,"current_status": string | null,"current_value": number | null,"forum_joined_on": string | null,"forum_left_on": string | null,"full_name": string | null,"goal_id": string | null,"goal_set_at": string | null,"season_id": string | null,"target_value": number | null,"title": string | null,"unit": string | null,"user_id": string | null
+                    "checkins": Json | null,"current_status": string,"current_value": number | null,"forum_joined_on": string | null,"forum_left_on": string | null,"full_name": string | null,"goal_id": string,"goal_set_at": string,"season_id": string,"target_value": number | null,"title": string,"unit": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Relationships: [
@@ -1370,7 +1564,7 @@ isOneToOne: false
                   ]
                 },"season_standings": {
                   Row: {
-                    "all_avg": number | null,"all_days": number | null,"contest_avg": number | null,"contest_days": number | null,"contest_missed": number | null,"full_name": string | null,"last_data_day": string | null,"last_day": string | null,"season_id": string | null,"user_id": string | null
+                    "all_avg": number | null,"all_days": number | null,"contest_avg": number | null,"contest_days": number | null,"contest_missed": number | null,"full_name": string | null,"last_data_day": string | null,"last_day": string | null,"season_id": string,"user_id": string
                   }
                   ComputedFields: never
                   Relationships: [
@@ -1378,7 +1572,7 @@ isOneToOne: false
                   ]
                 },"whoop_connection_status": {
                   Row: {
-                    "connected_at": string | null,"last_error": string | null,"last_sync_at": string | null,"scopes": string | null,"status": string | null,"updated_at": string | null,"user_id": string | null,"whoop_user_id": number | null
+                    "connected_at": string | null,"last_error": string | null,"last_sync_at": string | null,"scopes": string | null,"status": string,"updated_at": string,"user_id": string,"whoop_user_id": number | null
                   }
                   ComputedFields: never
                   Insert: {

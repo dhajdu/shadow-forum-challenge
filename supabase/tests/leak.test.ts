@@ -28,6 +28,7 @@ if (!["127.0.0.1", "localhost", "::1"].includes(host)) {
 process.env.CRON_SECRET = "leak-suite-cron";
 process.env.ANTHROPIC_API_KEY = "leak-suite-fake";
 process.env.SIGNUP_ACCESS_CODE = "leak suite words";
+process.env.DECISIONS_ENCRYPTION_KEY = Buffer.from(Array.from({ length: 32 }, (_, i) => i * 7)).toString("base64");
 delete process.env.RESEND_API_KEY;
 
 type DB = SupabaseClient<Database>;
@@ -84,7 +85,15 @@ const sse = (events: Record<string, unknown>[]) =>
 globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const u = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
   if (u.startsWith("https://api.anthropic.com/")) {
-    anthropicBodies.push(JSON.parse(String(init?.body)));
+    const sent = JSON.parse(String(init?.body));
+    anthropicBodies.push(sent);
+    if (!sent.stream) {
+      // Coach (non-streaming): a plain question, no tools
+      return Response.json({
+        id: "msg_leak", type: "message", role: "assistant", model: "claude-opus-5-5", stop_reason: "end_turn", stop_sequence: null,
+        content: [{ type: "text", text: "What have you already ruled out, and why?" }], usage: { input_tokens: 1, output_tokens: 1 },
+      });
+    }
     const body = sse([
       { type: "message_start", message: { id: "msg_leak", type: "message", role: "assistant", model: "claude-opus-5-5", content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: 1, output_tokens: 0 } } },
       { type: "content_block_start", index: 0, content_block: { type: "text", text: "" } },
@@ -1738,5 +1747,115 @@ describe("agenda editor", () => {
     } finally {
       ok(await admin.from("profiles").update({ is_admin: false }).eq("id", member.noah.id), "noah member");
     }
+  });
+});
+
+// ── Decide (Coach): owner-only, encrypted, briefs on the join-date rule ──
+describe("Decide", () => {
+  const SIZING = { undo: "hard", stake: "large", affected: ["team", "family"], deadline: "month" };
+  const SECRET = "decidesecret open Hanoi office";
+  let decisionId = "";
+
+  it("a member creates a decision; the raw row is ciphertext", async () => {
+    const { POST, GET } = await import("@/app/api/decide/route");
+    const r = await POST(req("/api/decide", { method: "POST", token: token.noah, body: { title: SECRET, sizing: SIZING } }));
+    assert.equal(r.status, 200);
+    decisionId = ((await r.json()) as { id: string }).id;
+    const list = (await (await GET(req("/api/decide", { token: token.noah }))).json()) as { decisions: { id: string; title: string; tier: number }[] };
+    assert.deepEqual(list.decisions.map((d) => [d.id, d.title, d.tier]), [[decisionId, SECRET, 1]]);
+    const raw = ok(await admin.from("decisions").select("*").eq("id", decisionId).single(), "raw") as Record<string, unknown>;
+    assert.doesNotMatch(JSON.stringify(raw), /decidesecret|Hanoi/);
+    assert.match(String(raw.title_enc), /^v1\./);
+  });
+
+  it("a turn: messages are ciphertext; Coach's prompt holds no other member and no agenda", async () => {
+    const { POST } = await import("@/app/api/decide/[id]/turn/route");
+    anthropicBodies.length = 0;
+    const r = await POST(req(`/api/decide/${decisionId}/turn`, { method: "POST", token: token.noah, body: { message: "decidesecret partners scare me" } }), {
+      params: Promise.resolve({ id: decisionId }),
+    });
+    assert.equal(r.status, 200);
+    const body = (await r.json()) as { items: { role: string; text?: string }[] };
+    assert.deepEqual(body.items.map((i) => i.role), ["user", "assistant"]);
+    const prompt = JSON.stringify(anthropicBodies);
+    assert.match(prompt, /decidesecret/);
+    for (const k of KEYS) if (k !== "noah") assert.doesNotMatch(prompt, new RegExp(PERSONAS[k].full_name), `${k} named`);
+    assert.doesNotMatch(prompt, /secretword|Lisbon/);
+    const raw = ok(await admin.from("decision_messages").select("content_enc").eq("decision_id", decisionId), "raw msgs") as { content_enc: string }[];
+    assert.equal(raw.length, 2);
+    assert.ok(raw.every((m) => m.content_enc.startsWith("v1.") && !m.content_enc.includes("decidesecret")));
+  });
+
+  it("a crisis message stops the method without calling the model", async () => {
+    const { POST } = await import("@/app/api/decide/[id]/turn/route");
+    anthropicBodies.length = 0;
+    const r = await POST(req(`/api/decide/${decisionId}/turn`, { method: "POST", token: token.noah, body: { message: "honestly I want to end my life" } }), {
+      params: Promise.resolve({ id: decisionId }),
+    });
+    const body = (await r.json()) as { items: { role: string; text?: string }[] };
+    assert.equal(anthropicBodies.length, 0);
+    assert.match(body.items[1].text ?? "", /115/);
+  });
+
+  for (const k of ["founding", "december", "january", "leaver", "nodate"] as const) {
+    it(`${k} (${k === "founding" ? "an admin" : k === "january" ? "a newcomer" : "another member"}) reads, changes and deletes none of it`, async () => {
+      const c = client[k];
+      assert.deepEqual(ok(await c.from("decisions").select("id"), "decisions"), []);
+      assert.deepEqual(ok(await c.from("decision_messages").select("id"), "messages"), []);
+      ok(await c.from("decisions").update({ status: "dropped" }).eq("id", decisionId), "update");
+      ok(await c.from("decisions").delete().eq("id", decisionId), "delete");
+      ok(await c.from("decision_messages").delete().eq("decision_id", decisionId), "delete msgs");
+      const still = ok(await admin.from("decisions").select("status").eq("id", decisionId).single(), "still") as { status: string };
+      assert.equal(still.status, "open");
+      assert.equal((ok(await admin.from("decision_messages").select("id").eq("decision_id", decisionId), "msgs") as unknown[]).length, 4);
+      const forged = await c.from("decision_messages").insert({ decision_id: decisionId, user_id: member[k].id, role: "user", content_enc: "v1.x.y.z", step: "noise" });
+      assert.ok(forged.error, `${k} wrote into another member's decision`);
+    });
+  }
+
+  it("the API answers 404 to anyone but the owner, and 403 to leavers", async () => {
+    const { GET } = await import("@/app/api/decide/[id]/route");
+    const ctx = { params: Promise.resolve({ id: decisionId }) };
+    assert.equal((await GET(req(`/api/decide/${decisionId}`, { token: token.noah }), ctx)).status, 200);
+    assert.equal((await GET(req(`/api/decide/${decisionId}`, { token: token.founding }), ctx)).status, 404);
+    assert.equal((await GET(req(`/api/decide/${decisionId}`, { token: token.leaver }), ctx)).status, 403);
+  });
+
+  it("the method library: active members read it, nobody writes it", async () => {
+    assert.equal((ok(await client.january.from("decision_method_steps").select("key"), "method") as unknown[]).length, 7);
+    assert.deepEqual(ok(await client.leaver.from("decision_method_steps").select("key"), "leaver method"), []);
+    const w = await client.founding.from("decision_method_steps").update({ turn_budget: 99 }).eq("key", "points").select("key");
+    assert.ok(w.error || (w.data ?? []).length === 0);
+  });
+
+  it("a brief is read only by members who may see that forum, until it is revoked", async () => {
+    const brief = ok(
+      await client.noah
+        .from("decision_briefs")
+        .insert({ decision_id: decisionId, user_id: member.noah.id, meeting_id: meetingId.dec, body_enc: "v1.a.b.c", shared_on: meetingHeld[meetingId.dec] })
+        .select("id")
+        .single(),
+      "brief"
+    ) as { id: string };
+    for (const k of KEYS) {
+      const rows = ok(await client[k].from("decision_briefs").select("id"), `brief ${k}`) as unknown[];
+      const expected = k === "noah" || (active(k) && seesDate(k, meetingHeld[meetingId.dec]));
+      assert.equal(rows.length, expected ? 1 : 0, `${k} sees brief`);
+    }
+    assert.equal((ok(await client.january.from("decision_briefs").select("id"), "jan") as unknown[]).length, 0, "newcomer sees no earlier brief");
+    const stolen = await client.december.from("decision_briefs").insert({ decision_id: decisionId, user_id: member.december.id, meeting_id: meetingId.dec, body_enc: "x", shared_on: "2026-12-23" });
+    assert.ok(stolen.error, "december attached noah's decision");
+    ok(await client.noah.from("decision_briefs").update({ revoked_at: new Date().toISOString() }).eq("id", brief.id), "revoke");
+    assert.equal((ok(await client.founding.from("decision_briefs").select("id"), "after revoke") as unknown[]).length, 0);
+    assert.equal((ok(await client.noah.from("decision_briefs").select("id"), "owner after revoke") as unknown[]).length, 1);
+  });
+
+  it("delete is real: the decision, its messages and briefs are gone", async () => {
+    const { DELETE } = await import("@/app/api/decide/[id]/route");
+    const r = await DELETE(req(`/api/decide/${decisionId}`, { method: "DELETE", token: token.noah }), { params: Promise.resolve({ id: decisionId }) });
+    assert.equal(r.status, 200);
+    assert.deepEqual(ok(await admin.from("decisions").select("id").eq("id", decisionId), "decisions"), [], "decision left behind");
+    assert.deepEqual(ok(await admin.from("decision_messages").select("id").eq("decision_id", decisionId), "messages"), [], "messages left behind");
+    assert.deepEqual(ok(await admin.from("decision_briefs").select("id").eq("decision_id", decisionId), "briefs"), [], "briefs left behind");
   });
 });
