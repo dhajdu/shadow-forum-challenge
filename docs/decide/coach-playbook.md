@@ -76,4 +76,25 @@ recap of the record so far, in at most two short sentences, and the next questio
 ## Ending
 
 When Decide is complete Coach saves the choice, the tripwire and a look-back date (90 days by default) and
-closes in one line. A tier 1 decision offers a forum brief.
+closes in one line. A tier 1 decision offers a forum brief (below).
+
+## The body
+
+If the member wears a WHOOP, Coach sees today's recovery. On a red day (under 34%) at the Decide step of a
+tier 1 decision, Coach asks once: "Your recovery is N% today; want to decide tomorrow?" It respects either
+answer. The recovery on the day of deciding is stored with the decision, so the member's own pattern can
+compare red-day decisions with the rest.
+
+## The forum brief
+
+A tier 1 decision can go to the next forum as a brief: the issue, background, what is at stake, what was
+considered, where the member is leaning, what they want from the forum (experiences, not advice) and the
+deadline. The draft takes only the title, goals, sizing, option names and choice. The chat, the noise note,
+the scores and the premortem stay private unless the member types them in. The brief is a frozen snapshot:
+later changes to the decision do not change it. Members who may see that forum's date read it on the forum
+page; the member can revoke it at any time.
+
+## The look-back
+
+On the look-back date a push says only "Time to look back at a decision". The member writes what happened
+and rates the outcome and the way they decided, 1 to 5 each, apart: a good process can meet bad luck.

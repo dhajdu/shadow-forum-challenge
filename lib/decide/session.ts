@@ -38,12 +38,25 @@ export async function loadMethod(db: DB): Promise<MethodStep[]> {
   return (data ?? []) as MethodStep[];
 }
 
-export type DecisionSummary = { id: string; title: string; tier: Tier; status: string; step: DecisionStep; review_on: string | null; decided_at: string | null; updated_at: string; created_at: string };
+export type DecisionSummary = {
+  id: string;
+  title: string;
+  tier: Tier;
+  status: string;
+  step: DecisionStep;
+  review_on: string | null;
+  decided_at: string | null;
+  updated_at: string;
+  created_at: string;
+  outcome_rating: number | null;
+  process_rating: number | null;
+  recovery_on_decision: number | null;
+};
 
 export async function listDecisions(db: DB, userId: string): Promise<DecisionSummary[]> {
   const { data, error } = await db
     .from("decisions")
-    .select("id, title_enc, tier, status, step, review_on, decided_at, updated_at, created_at")
+    .select("id, title_enc, tier, status, step, review_on, decided_at, updated_at, created_at, outcome_rating, process_rating, recovery_on_decision")
     .eq("user_id", userId)
     .order("updated_at", { ascending: false })
     .limit(100);
@@ -128,6 +141,12 @@ async function pastDecisions(db: DB, userId: string, exceptId: string): Promise<
   return (data ?? []).map(({ title_enc, ...p }) => ({ ...p, title: dec(title_enc) }));
 }
 
+/** Today's WHOOP recovery for the member, if they have it. */
+export async function todayRecovery(db: DB, userId: string, day: string): Promise<number | null> {
+  const { data } = await db.from("whoop_days").select("recovery").eq("user_id", userId).eq("day", day).maybeSingle();
+  return data?.recovery ?? null;
+}
+
 type Model = Pick<Anthropic["beta"]["messages"], "create">;
 
 export type TurnInput = { message?: string; start?: boolean; resume?: boolean };
@@ -150,10 +169,16 @@ export async function runTurn(db: DB, userId: string, decisionId: string, input:
     return { items: out, record };
   }
 
-  const [method, all, past] = await Promise.all([loadMethod(db), listMessages(db, userId, decisionId), pastDecisions(db, userId, decisionId)]);
-  const repliesInStep = all.filter((m) => m.role === "user" && m.step === record!.step).length;
   const day = today();
-  const system = buildSystem({ record, method, repliesInStep, past, today: day, start: input.start, resume: input.resume });
+  const [method, all, past, recovery] = await Promise.all([
+    loadMethod(db),
+    listMessages(db, userId, decisionId),
+    pastDecisions(db, userId, decisionId),
+    todayRecovery(db, userId, day),
+  ]);
+  const repliesInStep = all.filter((m) => m.role === "user" && m.step === record!.step).length;
+  const system = buildSystem({ record, method, repliesInStep, past, today: day, recovery, start: input.start, resume: input.resume });
+  const wasDecided = record.status === "decided";
 
   const history: Anthropic.Beta.BetaMessageParam[] = all
     .filter((m): m is Extract<ChatItem, { role: "user" | "assistant" }> => m.role !== "card")
@@ -193,12 +218,14 @@ export async function runTurn(db: DB, userId: string, decisionId: string, input:
       const r = runTool(u.name, (u.input ?? {}) as Record<string, unknown>, record, day);
       record = r.record;
       changed ||= r.changed;
-      if (r.card) cards.push(r.card);
+      if (r.card) cards.push(r.card.kind === "decided" ? { ...r.card, recovery } : r.card);
       results.push({ type: "tool_result", tool_use_id: u.id, content: r.result, ...(r.isError ? { is_error: true } : {}) });
     }
     messages.push({ role: "user", content: results });
   }
 
+  // the body at the moment of deciding: kept so the look-back can compare red days with the rest
+  if (!wasDecided && record.status === "decided") record = { ...record, recovery };
   if (changed) await saveRecord(db, userId, record);
 
   let reply = texts.join("\n\n").trim();

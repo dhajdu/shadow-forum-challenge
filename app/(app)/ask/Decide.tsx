@@ -1,7 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { BRIEF_FIELDS, type Brief } from "@/lib/decide/brief";
 import { formatMoney, type Row } from "@/lib/decide/ev";
+import { band, pattern, verdict } from "@/lib/decide/lookback";
 import { progress, stepsFor } from "@/lib/decide/method";
 import {
   AFFECTED,
@@ -22,7 +24,20 @@ import type { Card } from "@/lib/decide/tools";
 import type { DecisionStep } from "@/lib/database.types";
 import s from "./decide.module.css";
 
-type Summary = { id: string; title: string; tier: Tier; status: string; step: DecisionStep; review_on: string | null; decided_at: string | null; updated_at: string };
+type Summary = {
+  id: string;
+  title: string;
+  tier: Tier;
+  status: string;
+  step: DecisionStep;
+  review_on: string | null;
+  decided_at: string | null;
+  updated_at: string;
+  created_at: string;
+  outcome_rating: number | null;
+  process_rating: number | null;
+  recovery_on_decision: number | null;
+};
 type Item =
   | { id: string; role: "user" | "assistant"; text: string; step: string; created_at: string }
   | { id: string; role: "card"; card: Card; step: string; created_at: string };
@@ -42,6 +57,10 @@ type Record_ = {
   tripwire: string | null;
   decidingFact: string | null;
   reviewOn: string | null;
+  recovery: number | null;
+  outcome: string | null;
+  outcomeRating: number | null;
+  processRating: number | null;
 };
 type Detail = { decision: Record_; items: Item[]; steps: { key: string; label: string }[]; progress: { index: number; total: number }; table: Row[] | null; resumeDue: boolean };
 
@@ -91,8 +110,11 @@ function List({ onNew, onOpen }: { onNew: () => void; onOpen: (id: string) => vo
     load();
   }
 
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const due = (list ?? []).filter((d) => d.status === "decided" && d.review_on && d.review_on <= todayIso);
+  const rows = pattern(list ?? []);
   const open = (list ?? []).filter((d) => d.status === "open");
-  const done = (list ?? []).filter((d) => d.status !== "open");
+  const done = (list ?? []).filter((d) => d.status !== "open" && !due.includes(d));
   const line = (d: Summary) =>
     d.status === "open"
       ? `Tier ${d.tier} · ${STEP_NAMES[d.step] ?? d.step} · step ${progress({ tier: d.tier, step: d.step }).index} of ${stepsFor(d.tier).length}`
@@ -107,9 +129,36 @@ function List({ onNew, onOpen }: { onNew: () => void; onOpen: (id: string) => vo
       </button>
       {error && <p className="msg err">{error}</p>}
       {list === null && !error && <p className="note-line">Loading…</p>}
+      {due.length > 0 && <Group title="Time to look back" items={due} line={line} onOpen={onOpen} />}
       {open.length > 0 && <Group title="Open" items={open} line={line} onOpen={onOpen} />}
       {done.length > 0 && <Group title="Recent" items={done} line={line} onOpen={onOpen} />}
       {list?.length === 0 && <p className="note-line">No decisions yet. Coach walks you through one big call at a time.</p>}
+      {rows.length > 0 && (
+        <section>
+          <div className="eyebrow">Your pattern</div>
+          <table className={s.table}>
+            <thead>
+              <tr>
+                <th />
+                <th className={s.num}>Decisions</th>
+                <th className={s.num}>Outcome</th>
+                <th className={s.num}>Process</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.label}>
+                  <td>{r.label}</td>
+                  <td className={s.num}>{r.count}</td>
+                  <td className={s.num}>{r.outcome ?? "–"}</td>
+                  <td className={s.num}>{r.process ?? "–"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className={s.foot}>From your look-backs, rated 1 to 5. Only you see this.</p>
+        </section>
+      )}
 
       <details className={s.privacy}>
         <summary>Only you can see these. How private is this?</summary>
@@ -247,6 +296,7 @@ function Session({ id, fresh, onBack }: { id: string; fresh: boolean; onBack: ()
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showRecord, setShowRecord] = useState(false);
+  const [reload, setReload] = useState(0);
   const endRef = useRef<HTMLDivElement>(null);
   const opened = useRef(false);
 
@@ -280,6 +330,7 @@ function Session({ id, fresh, onBack }: { id: string; fresh: boolean; onBack: ()
         setD(x);
         if (opened.current) return;
         opened.current = true;
+        if (x.decision.status === "decided" && x.decision.reviewOn && x.decision.reviewOn <= new Date().toISOString().slice(0, 10)) setShowRecord(true);
         if (x.decision.status !== "open") return;
         if (x.items.length === 0 || fresh) void turn({ start: true });
         else if (x.resumeDue) void turn({ resume: true });
@@ -288,7 +339,7 @@ function Session({ id, fresh, onBack }: { id: string; fresh: boolean; onBack: ()
     return () => {
       live = false;
     };
-  }, [id, fresh, turn]);
+  }, [id, fresh, turn, reload]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -334,7 +385,7 @@ function Session({ id, fresh, onBack }: { id: string; fresh: boolean; onBack: ()
       </ol>
 
       {showRecord ? (
-        <RecordView d={d} onDelete={remove} />
+        <RecordView d={d} onDelete={remove} onChanged={() => setReload((n) => n + 1)} />
       ) : (
         <>
           <div className={`chat ${s.chat}`}>
@@ -415,6 +466,14 @@ function CardView({ card, unit }: { card: Card; unit: string }) {
             <dd>{card.decidingFact}</dd>
           </>
         )}
+        {card.recovery != null && (
+          <>
+            <dt>Recovery today</dt>
+            <dd>
+              {card.recovery}% · {band(card.recovery)}
+            </dd>
+          </>
+        )}
         {card.reviewOn && (
           <>
             <dt>Look back</dt>
@@ -457,7 +516,7 @@ function OptionsTable({ rows, tier, unit }: { rows: Row[]; tier: number; unit: s
   );
 }
 
-function RecordView({ d, onDelete }: { d: Detail; onDelete: (onlyChat: boolean) => void }) {
+function RecordView({ d, onDelete, onChanged }: { d: Detail; onDelete: (onlyChat: boolean) => void; onChanged: () => void }) {
   const r = d.decision;
   const empty = !r.noise && !r.goals && !r.criteria.length && !r.options.length && !r.premortem.length && !r.choice && !r.decidingFact;
   return (
@@ -482,7 +541,19 @@ function RecordView({ d, onDelete }: { d: Detail; onDelete: (onlyChat: boolean) 
       {r.choice && <Field label="I decided" text={r.choice} />}
       {r.tripwire && <Field label="Tripwire" text={r.tripwire} />}
       {r.decidingFact && <Field label="What would decide it" text={r.decidingFact} />}
-      {r.reviewOn && <Field label="Look back" text={day(r.reviewOn)} />}
+      {r.recovery != null && <Field label="Recovery when you decided" text={`${r.recovery}% · ${band(r.recovery)}`} />}
+      {r.reviewOn && r.status !== "reviewed" && <Field label="Look back" text={day(r.reviewOn)} />}
+      {r.status === "decided" && <LookBackForm id={r.id} onSaved={onChanged} />}
+      {r.status === "reviewed" && r.outcomeRating != null && r.processRating != null && (
+        <section>
+          <div className="eyebrow">Looking back</div>
+          <p className={s.fieldText}>{r.outcome}</p>
+          <p className="note-line">
+            Outcome {r.outcomeRating}/5 · the way I decided {r.processRating}/5. {verdict(r.outcomeRating, r.processRating)}
+          </p>
+        </section>
+      )}
+      {r.tier === 1 && <BriefPanel id={r.id} />}
       <div className={s.recordActions}>
         <button type="button" className={s.danger} onClick={() => onDelete(true)}>
           Delete the conversation
@@ -500,6 +571,144 @@ function Field({ label, text }: { label: string; text: string }) {
     <section>
       <div className="eyebrow">{label}</div>
       <p className={s.fieldText}>{text}</p>
+    </section>
+  );
+}
+
+function Rating({ label, value, onPick }: { label: string; value: number | null; onPick: (n: number) => void }) {
+  return (
+    <fieldset className={s.taps}>
+      <legend>{label}</legend>
+      <div className={s.tapRow} role="radiogroup">
+        {[1, 2, 3, 4, 5].map((n) => (
+          <button key={n} type="button" role="radio" aria-checked={value === n} className={`${s.tap} ${value === n ? s.on : ""}`} onClick={() => onPick(n)}>
+            {n}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+function LookBackForm({ id, onSaved }: { id: string; onSaved: () => void }) {
+  const [outcome, setOutcome] = useState("");
+  const [o, setO] = useState<number | null>(null);
+  const [p, setP] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  async function save() {
+    setBusy(true);
+    setError(null);
+    try {
+      await api(`/api/decide/${id}/lookback`, { method: "POST", body: JSON.stringify({ outcome, outcomeRating: o, processRating: p }) });
+      onSaved();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+    setBusy(false);
+  }
+  return (
+    <section className={s.form}>
+      <div className="eyebrow">Look back</div>
+      <label className={s.titleLabel}>
+        <span className={s.legend}>What happened?</span>
+        <textarea className="field" rows={3} value={outcome} onChange={(e) => setOutcome(e.target.value)} maxLength={4000} />
+      </label>
+      <Rating label="Outcome" value={o} onPick={setO} />
+      <Rating label="The way I decided" value={p} onPick={setP} />
+      {o != null && p != null && <p className="note-line">{verdict(o, p)}</p>}
+      <button type="button" className="btn inline" disabled={busy || !outcome.trim() || o == null || p == null} onClick={save}>
+        {busy ? "…" : "Save"}
+      </button>
+      {error && <p className="msg err">{error}</p>}
+    </section>
+  );
+}
+
+type OwnBrief = { id: string; meeting_id: string; shared_on: string; revoked_at: string | null; brief: Brief };
+
+function BriefPanel({ id }: { id: string }) {
+  const [open, setOpen] = useState(false);
+  const [data, setData] = useState<{ draft: Brief; nextForum: { id: string; held_on: string; title: string | null } | null; briefs: OwnBrief[] } | null>(null);
+  const [brief, setBrief] = useState<Brief | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function load() {
+    setOpen(true);
+    try {
+      const x = await api<NonNullable<typeof data>>(`/api/decide/${id}/brief`);
+      setData(x);
+      const live = x.briefs.find((b) => !b.revoked_at && b.meeting_id === x.nextForum?.id);
+      setBrief(live?.brief ?? x.draft);
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }
+  async function attach() {
+    if (!brief || !data?.nextForum) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const x = await api<{ briefs: OwnBrief[] }>(`/api/decide/${id}/brief`, { method: "POST", body: JSON.stringify({ brief, meetingId: data.nextForum.id }) });
+      setData({ ...data, briefs: x.briefs });
+    } catch (e) {
+      setError((e as Error).message);
+    }
+    setBusy(false);
+  }
+  async function revoke(briefId: string) {
+    if (!confirm("Revoke this brief? It disappears from the forum page.")) return;
+    await api(`/api/decide/${id}/brief?brief=${briefId}`, { method: "DELETE" }).catch((e: Error) => setError(e.message));
+    void load();
+  }
+
+  if (!open) {
+    return (
+      <button type="button" className="btn-ghost inline" onClick={load}>
+        Bring it to forum
+      </button>
+    );
+  }
+  if (!data || !brief) return <p className="note-line">{error ?? "Loading…"}</p>;
+  const live = data.briefs.filter((b) => !b.revoked_at);
+  return (
+    <section className={s.form}>
+      <div className="eyebrow">Forum brief</div>
+      {BRIEF_FIELDS.map((f) => (
+        <label key={f.key} className={s.titleLabel}>
+          <span className={s.legend}>
+            {f.label} <small>{f.hint}</small>
+          </span>
+          <textarea className="field" rows={f.key === "issue" || f.key === "deadline" ? 1 : 2} value={brief[f.key]} onChange={(e) => setBrief({ ...brief, [f.key]: e.target.value })} maxLength={1200} />
+        </label>
+      ))}
+      <p className="note-line">Not included: the chat, the scores and the premortem. Add anything you want the forum to see.</p>
+      {data.nextForum ? (
+        <>
+          <p className="note-line">
+            Forum · {day(data.nextForum.held_on)}. Members who may see that forum can read it. Revoke any time.
+          </p>
+          <button type="button" className="btn inline" disabled={busy || !brief.issue.trim() || !brief.ask.trim()} onClick={attach}>
+            {busy ? "…" : live.some((b) => b.meeting_id === data.nextForum!.id) ? `Update the ${day(data.nextForum.held_on)} brief` : `Attach to ${day(data.nextForum.held_on)}`}
+          </button>
+        </>
+      ) : (
+        <p className="note-line">No forum is coming up yet.</p>
+      )}
+      {live.length > 0 && (
+        <ul className={s.list}>
+          {live.map((b) => (
+            <li key={b.id} className={s.briefRow}>
+              <span>Attached to {day(b.shared_on)}</span>
+              <button type="button" className={s.danger} onClick={() => revoke(b.id)}>
+                Revoke
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {error && <p className="msg err">{error}</p>}
     </section>
   );
 }

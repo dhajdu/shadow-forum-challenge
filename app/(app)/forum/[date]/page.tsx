@@ -7,7 +7,10 @@ import { timeOf, weekdayDay } from "@/app/_data/format";
 import { Markdown } from "@/components/Markdown";
 import { agendaEditorData } from "@/lib/agenda-notes";
 import { parkingLabel } from "@/lib/agenda-md";
+import { decisionsConfigured } from "@/lib/decide/crypto";
+import { briefsForMeeting } from "@/lib/decide/forum";
 import { AgendaEditor } from "./AgendaEditor";
+import { ForumBriefs } from "./ForumBriefs";
 import { ParkingLot } from "../ParkingLot";
 import r from "../recap.module.css";
 
@@ -27,6 +30,8 @@ export default async function AgendaPage({ params }: { params: Promise<{ date: s
   // admins write the notes here; the database checks again on save
   const editor = viewer.is_admin ? await agendaEditorData(db, m.id) : null;
   const present = editor ? await membersAt(db, m.held_on) : [];
+  // briefs members attached to this forum; RLS applies the join-date rule and hides revoked ones
+  const briefs = decisionsConfigured() ? await briefsForMeeting(db, viewer.id, m.id) : [];
 
   return (
     <article className={r.recap}>
@@ -91,6 +96,8 @@ export default async function AgendaPage({ params }: { params: Promise<{ date: s
           </aside>
         </div>
       )}
+
+      <ForumBriefs briefs={briefs} />
 
       {editor && <AgendaEditor meetingId={m.id} label={parkingLabel(m.held_on)} data={editor} members={present} />}
     </article>

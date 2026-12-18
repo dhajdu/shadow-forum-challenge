@@ -11,7 +11,7 @@ export type Card =
   | { kind: "points"; criteria: { label: string; points: number }[] }
   | { kind: "options"; unit: string; tier: number; rows: Row[] }
   | { kind: "step"; step: DecisionStep; label: string }
-  | { kind: "decided"; choice: string | null; tripwire: string | null; decidingFact: string | null; reviewOn: string | null };
+  | { kind: "decided"; choice: string | null; tripwire: string | null; decidingFact: string | null; reviewOn: string | null; recovery?: number | null };
 
 export type ToolOutcome = { record: DecisionRecord; result: string; isError?: boolean; card?: Card; changed: boolean };
 
