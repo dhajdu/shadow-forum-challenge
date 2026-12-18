@@ -1,0 +1,47 @@
+/* How Coach works: a reading page. Tokens only. */
+.page { max-width: var(--read-w); }
+.back { display: inline-block; color: var(--ink-soft); font-size: var(--fs-sm); text-decoration: none; }
+.back:hover { color: var(--ink); }
+.block { margin-top: var(--sp-32); }
+.label { font-size: var(--fs-xs); font-weight: 700; letter-spacing: var(--track-label); text-transform: uppercase; color: var(--muted); margin: 0 0 var(--sp-10); }
+.lede { color: var(--ink-soft); font-size: var(--fs-base); line-height: 1.6; margin: 0; }
+
+.rules { list-style: none; margin: var(--sp-16) 0 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-10); }
+.rules li { color: var(--ink-soft); font-size: var(--fs-md); line-height: 1.55; padding-left: var(--sp-14); border-left: var(--sp-2) solid var(--amber); }
+.rules b { color: var(--ink); }
+
+.table { width: 100%; border-collapse: collapse; margin-top: var(--sp-16); font-size: var(--fs-md); }
+.table th { text-align: left; font-size: var(--fs-2xs); font-weight: 700; letter-spacing: var(--track-label); text-transform: uppercase; color: var(--muted);
+  padding: var(--sp-8) var(--sp-10) var(--sp-8) 0; border-bottom: var(--hair) solid var(--line); }
+.table td { vertical-align: top; color: var(--ink-soft); line-height: 1.5; padding: var(--sp-10) var(--sp-10) var(--sp-10) 0; border-bottom: var(--hair) solid var(--line-soft); }
+.table td:first-child { white-space: nowrap; color: var(--ink); }
+.table td b { color: var(--amber); margin-right: var(--sp-4); }
+.steps { display: block; margin-top: var(--sp-4); font-size: var(--fs-xs); color: var(--muted); }
+
+.stepList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.step { padding: var(--sp-16) 0; border-bottom: var(--hair) solid var(--line-soft); }
+.step p { margin: var(--sp-6) 0 0; color: var(--ink-soft); font-size: var(--fs-md); line-height: 1.55; }
+.stepHead { display: flex; align-items: baseline; gap: var(--sp-10); }
+.stepHead b { font-family: var(--font-display-stack); font-stretch: var(--display-width); font-weight: 900; font-size: var(--fs-2xl); text-transform: uppercase;
+  line-height: 1; color: var(--ink); }
+.num { font-size: var(--fs-sm); font-weight: 700; color: var(--red); font-variant-numeric: tabular-nums; }
+.tiers { margin-left: auto; font-size: var(--fs-2xs); font-weight: 700; letter-spacing: var(--track-label); text-transform: uppercase; color: var(--muted); }
+.step .method { color: var(--amber); font-size: var(--fs-sm); font-weight: 600; }
+.step .done { font-size: var(--fs-sm); color: var(--muted); }
+.done span { font-weight: 700; color: var(--ink-soft); margin-right: var(--sp-4); }
+
+.frameworks { margin: var(--sp-16) 0 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--hair);
+  background: var(--line-soft); border: var(--hair) solid var(--line-soft); }
+.framework { padding: var(--sp-16); background: var(--bg); display: flex; flex-direction: column; gap: var(--sp-6); }
+.framework dt { color: var(--ink); font-size: var(--fs-base); font-weight: 700; display: flex; justify-content: space-between; gap: var(--sp-8); align-items: baseline; }
+.framework dd { margin: 0; color: var(--ink-soft); font-size: var(--fs-md); line-height: 1.5; }
+.framework .why { color: var(--muted); font-size: var(--fs-sm); }
+.framework:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.when { flex-shrink: 0; font-size: var(--fs-2xs); font-weight: 700; letter-spacing: var(--track-label); text-transform: uppercase; color: var(--red); }
+
+.cta { margin-top: var(--sp-32); text-decoration: none; }
+
+@media (max-width: 700px) {
+  .frameworks { grid-template-columns: minmax(0, 1fr); }
+  .table td:first-child { white-space: normal; }
+}

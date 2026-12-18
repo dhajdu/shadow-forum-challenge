@@ -47,6 +47,14 @@ export default async function AskPage({ searchParams }: { searchParams: Promise<
         <Link href="/ask?mode=decide" className={`seg-btn ${decide ? "on" : ""}`} aria-current={decide ? "page" : undefined}>
           Decide
         </Link>
+        {decide && (
+          <Link href="/ask/method" className={s.info} aria-label="How Coach works: the method and frameworks">
+            <span className={s.infoIcon} aria-hidden>
+              i
+            </span>
+            How it works
+          </Link>
+        )}
       </nav>
       <section className={`zone-card ${s.card}`}>{decide ? <Decide /> : <AskAI meeting={meeting} suggestions={FORUM_SUGGESTIONS} />}</section>
     </main>

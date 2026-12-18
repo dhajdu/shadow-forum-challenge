@@ -177,7 +177,7 @@ function List({ onNew, onOpen }: { onNew: () => void; onOpen: (id: string) => vo
       </details>
       <p className={s.credit}>
         Where the thinking comes from: one-way and two-way doors, the 100-point weighting of what matters, expected value, the premortem, and judging a decision apart from
-        its outcome. Widely published decision methods.
+        its outcome. Widely published decision methods. <a href="/ask/method">How Coach works</a>
       </p>
     </div>
   );

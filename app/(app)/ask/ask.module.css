@@ -3,3 +3,7 @@
 .card :global(.chat) { max-height: calc(100dvh - 330px); min-height: 220px; }
 .modes { max-width: 760px; margin-bottom: var(--sp-12); }
 .modes a { text-decoration: none; }
+.info { margin-left: auto; align-self: center; display: inline-flex; align-items: center; gap: var(--sp-6); color: var(--ink-soft); font-size: var(--fs-sm); font-weight: 600; }
+.info:hover { color: var(--ink); }
+.infoIcon { display: inline-grid; place-items: center; width: var(--sp-16); height: var(--sp-16); border: var(--hair) solid currentColor; border-radius: 50%;
+  font-size: var(--fs-2xs); font-weight: 700; font-style: italic; line-height: 1; }
