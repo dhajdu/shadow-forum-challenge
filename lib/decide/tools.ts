@@ -3,9 +3,9 @@
 // the gate: it is refused until the current step's done-when test passes.
 import type Anthropic from "@anthropic-ai/sdk";
 import type { DecisionStep } from "@/lib/database.types";
-import { EvError, checkPoints, checkProbabilities, optionsTable, type Criterion, type Option, type Row } from "@/lib/decide/ev";
+import { EvError, checkPoints, optionsTable, type Criterion, type Option, type Row } from "@/lib/decide/ev";
 import { ALL_STEPS, STEP_LABEL, checkStep, nextStepAfter, stepsFor } from "@/lib/decide/method";
-import type { DecisionRecord, Risk } from "@/lib/decide/record";
+import type { DecisionRecord, Risk, Trigger } from "@/lib/decide/record";
 
 export type Card =
   | { kind: "points"; criteria: { label: string; points: number }[] }
@@ -20,9 +20,21 @@ const num = { type: "number" } as const;
 
 export const TOOLS: Anthropic.Beta.BetaTool[] = [
   {
-    name: "save_noise",
-    description: "Noise step: save a short note of the story the member is telling themselves, the main fear, and what they have ruled out and why. Replaces the note.",
-    input_schema: { type: "object", properties: { note: str }, required: ["note"] },
+    name: "save_why",
+    description:
+      "Why step. Merges whatever is given: why = the real reason underneath, as a value or need, in the member's words (only once laddering reaches a value, not a fact); note = the story, the fear, why now, and anything ruled out; triggers = emotional triggers you named, each with the words you heard it in (replaces the list; send [] once you have listened and heard none); neutral = the decision restated in one plain sentence without the emotion, in the member's words.",
+    input_schema: {
+      type: "object",
+      properties: {
+        why: str,
+        note: str,
+        triggers: {
+          type: "array",
+          items: { type: "object", properties: { trigger: { type: "string", description: "e.g. fear, anger, pride, guilt, urgency, sunk cost, excitement" }, heard: str }, required: ["trigger"] },
+        },
+        neutral: str,
+      },
+    },
   },
   {
     name: "save_goals",
@@ -61,14 +73,15 @@ export const TOOLS: Anthropic.Beta.BetaTool[] = [
   {
     name: "save_odds",
     description:
-      "Odds step, one option at a time. Tier 1: scores (criterion id → 0..10) and outcomes (best, likely, worst: value in the decision's currency, probability p; p must add to 1). Tier 2: gut, the probability it works (0..1). Merges into the option. Posts the options card.",
+      "Odds step, one option at a time; merges into the option and posts the options card. Expected value = p × gain − cost, computed in code. p = probability it works (0..1); gain = what it gains if it works; cost = what it costs either way (0 or more); both in the decision's currency. Tier 1 also: scores (criterion id → 0..10).",
     input_schema: {
       type: "object",
       properties: {
         option_id: str,
+        p: num,
+        gain: num,
+        cost: num,
         scores: { type: "object", additionalProperties: num },
-        outcomes: { type: "array", items: { type: "object", properties: { label: str, value: num, p: num }, required: ["label", "value", "p"] } },
-        gut: num,
       },
       required: ["option_id"],
     },
@@ -85,10 +98,10 @@ export const TOOLS: Anthropic.Beta.BetaTool[] = [
   {
     name: "save_choice",
     description:
-      "Decide step: save the choice and its tripwire, or the one fact that would decide it. review_in_days sets the look-back (default 90). Saving a choice with a tripwire, or a deciding fact, completes the decision.",
+      "Decide step: save the choice and its tripwire, or the one fact that would decide it. serves_why = the member's answer to how the choice serves their why (required when a why is saved). emotion_check = their answer to whether a feeling named earlier is driving the choice (required when triggers were named). review_in_days sets the look-back (default 90). The decision completes once all required parts are saved.",
     input_schema: {
       type: "object",
-      properties: { choice: str, tripwire: str, deciding_fact: str, review_in_days: { type: "integer" } },
+      properties: { choice: str, tripwire: str, serves_why: str, emotion_check: str, deciding_fact: str, review_in_days: { type: "integer" } },
     },
   },
   {
@@ -145,9 +158,19 @@ export function runTool(name: string, input: Record<string, unknown>, r: Decisio
   const ok = (record: DecisionRecord, result: string, card?: Card): ToolOutcome => ({ record, result, card, changed: true });
 
   switch (name) {
-    case "save_noise": {
-      const note = text(input.note);
-      return note ? ok({ ...r, noise: note }, "Saved.") : err("The note is empty.");
+    case "save_why": {
+      const next: DecisionRecord = { ...r };
+      if (text(input.why)) next.why = text(input.why, 500);
+      if (text(input.note)) next.noise = text(input.note);
+      if (Array.isArray(input.triggers)) {
+        next.triggers = (input.triggers as { trigger?: unknown; heard?: unknown }[])
+          .map((t): Trigger => ({ trigger: text(t.trigger, 40).toLowerCase(), heard: text(t.heard, 300) }))
+          .filter((t) => t.trigger);
+      }
+      if (text(input.neutral)) next.neutral = text(input.neutral, 500);
+      if (next.why === r.why && next.noise === r.noise && next.neutral === r.neutral && !Array.isArray(input.triggers)) return err("Nothing to save.");
+      const check = checkStep(next, "noise");
+      return ok(next, check.ok ? "Saved. The why is complete." : `Saved. Still missing: ${check.missing}`);
     }
     case "save_goals": {
       const goals = text(input.goals);
@@ -197,20 +220,25 @@ export function runTool(name: string, input: Record<string, unknown>, r: Decisio
         }
         o.scores = scores;
       }
-      if (Array.isArray(input.outcomes)) {
-        const outcomes = (input.outcomes as { label?: unknown; value?: unknown; p?: unknown }[]).map((x) => ({ label: text(x.label, 80) || "outcome", value: Number(x.value), p: Number(x.p) }));
-        if (outcomes.some((x) => !Number.isFinite(x.value))) return err("Every outcome needs a numeric value.");
-        try {
-          checkProbabilities(outcomes, `"${o.label}"`);
-        } catch (e) {
-          return err((e as EvError).message);
-        }
-        o.outcomes = outcomes;
+      if (input.p != null) {
+        const p = Number(input.p);
+        if (!Number.isFinite(p) || p < 0 || p > 1) return err(`p is a probability between 0 and 1; got ${String(input.p)}. If the member said a percentage, divide by 100.`);
+        o.p = p;
       }
-      if (input.gut != null) {
-        const g = Number(input.gut);
-        if (!Number.isFinite(g) || g < 0 || g > 1) return err("gut is a probability between 0 and 1.");
-        o.gut = g;
+      if (input.gain != null) {
+        const g = Number(input.gain);
+        if (!Number.isFinite(g)) return err("gain must be a number in the decision's currency.");
+        o.gain = g;
+      }
+      if (input.cost != null) {
+        const c = Number(input.cost);
+        if (!Number.isFinite(c) || c < 0) return err("cost is 0 or more: what the option costs whether or not it works.");
+        o.cost = c;
+      }
+      // the new formula replaces any old-style numbers on this option
+      if (o.p != null || o.gain != null || o.cost != null) {
+        delete o.outcomes;
+        delete o.gut;
       }
       const options = r.options.slice();
       options[i] = o;
@@ -230,8 +258,10 @@ export function runTool(name: string, input: Record<string, unknown>, r: Decisio
       const choice = text(input.choice, 300) || r.choice;
       const tripwire = text(input.tripwire, 300) || r.tripwire;
       const decidingFact = text(input.deciding_fact, 300) || r.decidingFact;
+      const servesWhy = text(input.serves_why, 500) || r.servesWhy;
+      const emotionCheck = text(input.emotion_check, 500) || r.emotionCheck;
       const days = Number.isInteger(input.review_in_days) && (input.review_in_days as number) > 0 && (input.review_in_days as number) <= 730 ? (input.review_in_days as number) : 90;
-      let next: DecisionRecord = { ...r, choice, tripwire, decidingFact, reviewOn: addDays(today, days) };
+      let next: DecisionRecord = { ...r, choice, tripwire, decidingFact, servesWhy, emotionCheck, reviewOn: addDays(today, days) };
       const check = checkStep(next, "decide");
       if (!check.ok) return ok(next, `Saved. Still missing: ${check.missing}`);
       if (r.step !== "decide") return ok(next, "Saved. The decide step is not current yet; finish the current step first.");

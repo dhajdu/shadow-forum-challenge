@@ -8,7 +8,7 @@ import { dec, decJson, enc, encJson } from "@/lib/decide/crypto";
 import { firstStep } from "@/lib/decide/method";
 import { buildSystem, type MethodStep, type PastDecision } from "@/lib/decide/prompt";
 import { fromRow, toUpdate, type DecisionRecord } from "@/lib/decide/record";
-import { CRISIS_REPLY, detectCrisis, givesAdvice, softenAdvice } from "@/lib/decide/safety";
+import { CRISIS_REPLY, detectCrisis, detectTriggers, givesAdvice, softenAdvice } from "@/lib/decide/safety";
 import type { Sizing, Tier } from "@/lib/decide/sizing";
 import { TOOLS, runTool, type Card } from "@/lib/decide/tools";
 
@@ -177,7 +177,8 @@ export async function runTurn(db: DB, userId: string, decisionId: string, input:
     todayRecovery(db, userId, day),
   ]);
   const repliesInStep = all.filter((m) => m.role === "user" && m.step === record!.step).length;
-  const system = buildSystem({ record, method, repliesInStep, past, today: day, recovery, start: input.start, resume: input.resume });
+  const heard = message ? detectTriggers(message) : [];
+  const system = buildSystem({ record, method, repliesInStep, past, today: day, recovery, heard, start: input.start, resume: input.resume });
   const wasDecided = record.status === "decided";
 
   const history: Anthropic.Beta.BetaMessageParam[] = all
