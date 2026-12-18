@@ -15,6 +15,9 @@ import { localStamp, timeOf, todayIn } from "@/app/_data/format";
 import { readForumSettings, type ForumSettings } from "@/lib/forum-config";
 import { AGENDA_KINDS, PLANNING_GUIDE, standardRunSheet } from "@/lib/forum-planning";
 import type { Db } from "@/app/_data/types";
+import { decisionsConfigured } from "@/lib/decide/crypto";
+import { optionsTable } from "@/lib/decide/ev";
+import { getDecision, listDecisions } from "@/lib/decide/session";
 
 type MemberClient = SupabaseClient<Database>;
 /** token and site let post_chat_message ask the site to push "new message" to phones, as the website does. */
@@ -322,6 +325,21 @@ export const TOOLS = [
     title: "My WHOOP data",
     description: "Your daily WHOOP scores (score, recovery, sleep, strain, HRV, resting HR) and your latest weekly journal analysis.",
     inputSchema: obj({ days: { type: "integer", minimum: 1, maximum: 180, description: "How many days back (default 30)" } }),
+    annotations: READ,
+  },
+  // ── Decisions (Coach): the caller's own, read only ──
+  {
+    name: "my_decisions",
+    title: "My decisions",
+    description: "Your own decisions from Coach (Decide): title, tier, status, step, look-back date and ratings. Only yours; nobody else's decisions are reachable.",
+    inputSchema: obj({ status: { type: "string", enum: ["open", "decided", "reviewed", "dropped"], description: "Only this status (optional)" } }),
+    annotations: READ,
+  },
+  {
+    name: "get_my_decision",
+    title: "One of my decisions",
+    description: "One of your own decisions: the record Coach built (goals, points, options with fit and expected value, premortem, choice, tripwire, look-back). Not the conversation.",
+    inputSchema: obj({ id: S("Decision id from my_decisions") }, ["id"]),
     annotations: READ,
   },
   // ── Gallery ──
@@ -669,6 +687,56 @@ export async function callTool(name: string, args: Args, ctx: Ctx): Promise<Tool
         c.from("journal_analyses").select("week_of, headline, insights, suggestion").eq("user_id", userId).order("week_of", { ascending: false }).limit(1).maybeSingle(),
       ]);
       return json({ days: days ?? [], latest_journal_analysis: analysis ?? null });
+    }
+    case "my_decisions": {
+      if (!decisionsConfigured()) return fail("Decide is not configured.");
+      const all = await listDecisions(c, userId);
+      const status = str(args.status, 20);
+      const rows = status ? all.filter((d) => d.status === status) : all;
+      return json({
+        decisions: rows.map((d) => ({
+          id: d.id,
+          title: d.title,
+          tier: d.tier,
+          status: d.status,
+          step: d.step,
+          decided_at: d.decided_at,
+          review_on: d.review_on,
+          outcome_rating: d.outcome_rating,
+          process_rating: d.process_rating,
+        })),
+      });
+    }
+    case "get_my_decision": {
+      if (!decisionsConfigured()) return fail("Decide is not configured.");
+      const id = str(args.id, 40);
+      if (!UUID.test(id)) return fail("Give a decision id from my_decisions.");
+      const r = await getDecision(c, userId, id);
+      if (!r) return fail("No such decision of yours.");
+      let table = null;
+      try {
+        table = r.options.length ? optionsTable(r.criteria, r.options) : null;
+      } catch {}
+      return json({
+        id: r.id,
+        title: r.title,
+        tier: r.tier,
+        status: r.status,
+        step: r.step,
+        goals: r.goals,
+        points: r.criteria.map((x) => ({ label: x.label, points: x.points })),
+        options: r.options.map((o) => ({ label: o.label, ...(table?.find((t) => t.id === o.id) ?? {}) })),
+        currency: r.unit,
+        premortem: r.premortem,
+        choice: r.choice,
+        tripwire: r.tripwire,
+        deciding_fact: r.decidingFact,
+        decided_at: r.decidedAt,
+        review_on: r.reviewOn,
+        outcome: r.outcome,
+        outcome_rating: r.outcomeRating,
+        process_rating: r.processRating,
+      });
     }
     case "list_gallery": {
       const photos = await listGallery(db(c), Math.min(100, Math.max(1, Number(args.limit) || 20)));

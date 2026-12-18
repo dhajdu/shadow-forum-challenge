@@ -65,3 +65,11 @@
 .record .card { max-width: none; }
 .fieldText { margin: var(--sp-4) 0 0; font-size: var(--fs-base); color: var(--ink-soft); white-space: pre-wrap; line-height: 1.5; }
 .recordActions { display: flex; gap: var(--sp-20); border-top: var(--hair) solid var(--line); padding-top: var(--sp-12); }
+
+.form { display: flex; flex-direction: column; gap: var(--sp-12); border-top: var(--hair) solid var(--line); padding-top: var(--sp-16); }
+.form :global(.btn) { align-self: flex-start; }
+.legend { font-size: var(--fs-sm); color: var(--ink-soft); }
+.legend small { color: var(--muted); font-size: var(--fs-xs); margin-left: var(--sp-6); }
+.briefRow { display: flex; justify-content: space-between; align-items: center; padding: var(--sp-8) var(--sp-2); font-size: var(--fs-md); color: var(--ink-soft); }
+.record > :global(.btn-ghost) { align-self: flex-start; }
+.form textarea { font: inherit; resize: vertical; }

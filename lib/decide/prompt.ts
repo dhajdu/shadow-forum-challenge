@@ -6,6 +6,7 @@ import type { DecisionStep } from "@/lib/database.types";
 import { formatMoney, optionsTable } from "@/lib/decide/ev";
 import { STEP_LABEL, checkStep, progress, stepsFor } from "@/lib/decide/method";
 import type { DecisionRecord } from "@/lib/decide/record";
+import { band } from "@/lib/decide/lookback";
 import { TIER_NAME } from "@/lib/decide/sizing";
 
 export type MethodStep = {
@@ -30,6 +31,7 @@ export type PromptInput = {
   resume?: boolean;
   start?: boolean;
   today: string; // YYYY-MM-DD
+  recovery?: number | null; // today's WHOOP recovery, 0–100
 };
 
 const RULES = [
@@ -122,6 +124,13 @@ export function buildSystem(input: PromptInput): string {
     "",
     `This member's own past decisions (use them to ask, e.g. \"last time you hired fast, how did that go?\"):\n<past>\n${pastBlock(input.past)}\n</past>`,
   ];
+  const b = band(input.recovery);
+  if (b) parts.push("", `The member's WHOOP recovery today is ${input.recovery}% (${b}).`);
+  if (b === "red" && r.tier === 1 && r.step === "decide" && r.status === "open") {
+    parts.push(
+      `Red day: before you save a choice, ask once, in these words or close to them: "Your recovery is ${input.recovery}% today; want to decide tomorrow?" If they want to go on, respect it. If they want to wait, save nothing, say the decision will be here tomorrow, and stop.`
+    );
+  }
   if (input.start) parts.push("", "This is the start of the conversation. Say in one short line why this tier, then ask the first question of the current step.");
   if (input.resume) parts.push("", "The member is coming back after a pause. Open with a recap of the record so far in at most two short sentences, then ask the next question.");
   return parts.filter((p) => p !== "").join("\n");

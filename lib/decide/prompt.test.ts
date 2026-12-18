@@ -33,6 +33,12 @@ describe("Coach's prompt", () => {
     assert.match(sys, /Done when: noise done when/);
     assert.match(sys, /Missing: Save a note/);
   });
+  it("on a red recovery day at tier 1's decide step, offers to sleep on it; not on other days", () => {
+    const at = record({ step: "decide" });
+    assert.match(buildSystem({ ...base, record: at, recovery: 22 }), /Your recovery is 22% today; want to decide tomorrow\?/);
+    assert.doesNotMatch(buildSystem({ ...base, record: at, recovery: 70 }), /decide tomorrow/);
+    assert.doesNotMatch(buildSystem({ ...base, record: record({ step: "decide", tier: 2 }), recovery: 22 }), /decide tomorrow/);
+  });
   it("tells Coach to move on when the step is complete", () => assert.match(buildSystem({ ...base, record: record({ noise: "ruled out partners" }) }), /complete\. Call next_step now/));
   it("enforces the turn budget", () => {
     assert.doesNotMatch(sys, /Budget spent/);

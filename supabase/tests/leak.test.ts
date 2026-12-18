@@ -1850,6 +1850,76 @@ describe("Decide", () => {
     assert.equal((ok(await client.noah.from("decision_briefs").select("id"), "owner after revoke") as unknown[]).length, 1);
   });
 
+  it("the brief API: a frozen snapshot on the next forum, shown under the join-date rule, revocable", async () => {
+    const { GET, POST, DELETE } = await import("@/app/api/decide/[id]/brief/route");
+    const { briefsForMeeting } = await import("@/lib/decide/forum");
+    const ctx = { params: Promise.resolve({ id: decisionId }) };
+    const got = (await (await GET(req(`/api/decide/${decisionId}/brief`, { token: token.noah }), ctx)).json()) as { draft: Record<string, string> };
+    assert.equal(got.draft.issue, `${SECRET}?`);
+    assert.equal((await GET(req(`/api/decide/${decisionId}/brief`, { token: token.founding }), ctx)).status, 404);
+    const brief = { ...got.draft, ask: "Who has opened an office abroad?" };
+    assert.equal((await POST(req(`/api/decide/${decisionId}/brief`, { method: "POST", token: token.founding, body: { brief, meetingId: meetingId.dec } }), ctx)).status, 404);
+    assert.equal((await POST(req(`/api/decide/${decisionId}/brief`, { method: "POST", token: token.noah, body: { brief, meetingId: meetingId.aug } }), ctx)).status, 400, "a held forum");
+    const r = await POST(req(`/api/decide/${decisionId}/brief`, { method: "POST", token: token.noah, body: { brief, meetingId: meetingId.dec } }), ctx);
+    assert.equal(r.status, 200);
+    const live = ((await r.json()) as { briefs: { id: string; revoked_at: string | null; meeting_id: string }[] }).briefs.find((b) => !b.revoked_at && b.meeting_id === meetingId.dec)!;
+    const raw = ok(await admin.from("decision_briefs").select("body_enc").eq("id", live.id).single(), "raw brief") as { body_enc: string };
+    assert.ok(raw.body_enc.startsWith("v1.") && !raw.body_enc.includes("decidesecret"));
+    for (const k of KEYS) {
+      const seen = await briefsForMeeting(client[k], member[k].id, meetingId.dec);
+      const expected = k === "noah" || (active(k) && seesDate(k, meetingHeld[meetingId.dec]));
+      assert.equal(seen.length, expected ? 1 : 0, `${k} sees the brief on the forum page`);
+      if (seen.length) {
+        assert.equal(seen[0].brief.issue, `${SECRET}?`);
+        assert.equal(seen[0].author, PERSONAS.noah.full_name);
+        assert.equal(seen[0].mine, k === "noah");
+      }
+    }
+    assert.equal((await DELETE(req(`/api/decide/${decisionId}/brief?brief=${live.id}`, { method: "DELETE", token: token.founding }), ctx)).status, 404);
+    assert.equal((await DELETE(req(`/api/decide/${decisionId}/brief?brief=${live.id}`, { method: "DELETE", token: token.noah }), ctx)).status, 200);
+    assert.deepEqual(await briefsForMeeting(client.december, member.december.id, meetingId.dec), []);
+  });
+
+  it("MCP: my_decisions and get_my_decision return only the caller's own", async () => {
+    const mine = toolJson((await rpc("noah", "tools/call", { name: "my_decisions", arguments: {} })).body).decisions as { id: string; title: string }[];
+    assert.deepEqual(mine.map((d) => [d.id, d.title]), [[decisionId, SECRET]]);
+    assert.equal(toolJson((await rpc("noah", "tools/call", { name: "get_my_decision", arguments: { id: decisionId } })).body).title, SECRET);
+    for (const k of ["founding", "december", "january"] as const) {
+      assert.deepEqual(toolJson((await rpc(k, "tools/call", { name: "my_decisions", arguments: {} })).body).decisions, [], `${k} my_decisions`);
+      const other = (await rpc(k, "tools/call", { name: "get_my_decision", arguments: { id: decisionId } })).body;
+      assert.equal(other?.result?.isError, true, `${k} get_my_decision`);
+      assert.doesNotMatch(JSON.stringify(other), /decidesecret/);
+    }
+  });
+
+  it("the look-back push names no decision and reaches only the owner; the look-back is owner-only", async () => {
+    const { GET } = await import("@/app/api/cron/lookback/route");
+    const { POST } = await import("@/app/api/decide/[id]/lookback/route");
+    const ctx = { params: Promise.resolve({ id: decisionId }) };
+    ok(await admin.from("decisions").update({ status: "decided", review_on: "2027-03-01", decided_at: new Date().toISOString() }).eq("id", decisionId), "decide");
+    assert.equal((await GET(req("/api/cron/lookback?day=2027-03-01"))).status, 401);
+    process.env.EXPO_ACCESS_TOKEN = "leak-expo";
+    expoBodies.length = 0;
+    const r = await GET(req("/api/cron/lookback?day=2027-03-01", { cron: true }));
+    assert.equal(r.status, 200);
+    const to = expoBodies.flat().map((m) => m.to);
+    const owners = ok(await admin.from("push_devices").select("user_id").in("expo_token", to), "owners") as { user_id: string }[];
+    assert.ok(owners.length > 0 && owners.every((o) => o.user_id === member.noah.id), "only the owner");
+    for (const m of expoBodies.flat()) {
+      assert.equal(m.body, "Time to look back at a decision");
+      assert.doesNotMatch(`${m.title} ${m.body}`, /decidesecret|Hanoi|office/i);
+    }
+    delete process.env.EXPO_ACCESS_TOKEN;
+
+    const body = { outcome: "decidesecret it went fine", outcomeRating: 2, processRating: 5 };
+    assert.equal((await POST(req(`/api/decide/${decisionId}/lookback`, { method: "POST", token: token.founding, body }), ctx)).status, 404);
+    const lb = await POST(req(`/api/decide/${decisionId}/lookback`, { method: "POST", token: token.noah, body }), ctx);
+    assert.match(((await lb.json()) as { verdict: string }).verdict, /Good process, bad luck/);
+    const row = ok(await admin.from("decisions").select("status, outcome_enc, outcome_rating, process_rating").eq("id", decisionId).single(), "reviewed") as Record<string, unknown>;
+    assert.deepEqual([row.status, row.outcome_rating, row.process_rating], ["reviewed", 2, 5]);
+    assert.doesNotMatch(String(row.outcome_enc), /decidesecret/);
+  });
+
   it("delete is real: the decision, its messages and briefs are gone", async () => {
     const { DELETE } = await import("@/app/api/decide/[id]/route");
     const r = await DELETE(req(`/api/decide/${decisionId}`, { method: "DELETE", token: token.noah }), { params: Promise.resolve({ id: decisionId }) });

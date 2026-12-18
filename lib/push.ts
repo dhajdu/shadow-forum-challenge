@@ -18,7 +18,8 @@ export type PushMessage =
   | { kind: "whip_nudge" }
   | { kind: "report_ready"; month: string } // month YYYY-MM
   | { kind: "forum_message"; sentOn: string } // sentOn YYYY-MM-DD, the message's day
-  | { kind: "chat_report" }; // to admins: a member reported a chat message
+  | { kind: "chat_report" } // to admins: a member reported a chat message
+  | { kind: "decision_lookback" }; // Coach: a decision is due for its look-back (never says which)
 
 type Forum = Pick<ForumSettings, "name" | "timeZone">;
 
@@ -41,6 +42,8 @@ export function render(m: PushMessage, forum: Forum): { title: string; body: str
       return { title: forum.name, body: "New message in the forum chat", data: { path: "/forum/chat" } };
     case "chat_report":
       return { title: forum.name, body: "A chat message was reported", data: { path: "/forum/chat" } };
+    case "decision_lookback":
+      return { title: forum.name, body: "Time to look back at a decision", data: { path: "/ask?mode=decide" } };
     case "whip_nudge":
       return { title: "The Whip", body: "Time to sync your WHOOP", data: { path: "/biometrics" } };
     case "report_ready":

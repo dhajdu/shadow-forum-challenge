@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Decide } from "@/components/Decide";
 import { Banner, Display, Loading, PageBanner, Row, Small, Tag } from "@/components/ui";
 import * as data from "@/data";
 import { ask, askAboutData, ApiError, type Cited } from "@/lib/api";
@@ -17,8 +18,9 @@ const SUGGEST = ["What did I commit to at the last forum?", "Summarise the newes
 // more. ?meeting=<id|date> scopes it to one forum; ?about=data asks about the member's own WHOOP data.
 export default function Ask() {
   const insets = useSafeAreaInsets();
-  const { meeting, about } = useLocalSearchParams<{ meeting?: string; about?: string }>();
+  const { meeting, about, mode } = useLocalSearchParams<{ meeting?: string; about?: string; mode?: string }>();
   const aboutData = about === "data";
+  const [decide, setDecide] = useState(mode === "decide" && !aboutData);
   const { data: profile } = useLoad(() => data.myProfile());
   const { data: scopeMeeting } = useLoad(async () => (meeting ? (await data.forumDetail(meeting))?.meeting ?? null : null), [meeting]);
   const [scoped, setScoped] = useState(true);
@@ -91,13 +93,27 @@ export default function Ask() {
     <View style={{ flex: 1, backgroundColor: color.popover }}>
       <PageBanner image="ask" height={130}>
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end" }}>
-          <Display size={34}>{aboutData ? "Ask about my data" : "Ask AI"}</Display>
+          <Display size={34}>{aboutData ? "Ask about my data" : decide ? "Decide" : "Ask AI"}</Display>
           <Pressable onPress={() => router.back()} hitSlop={12} accessibilityRole="button" accessibilityLabel="Close">
             <Text style={{ color: color.ink, fontSize: fs.xl }}>✕</Text>
           </Pressable>
         </View>
       </PageBanner>
       {!aboutData ? (
+        <View style={[st.bar, { justifyContent: "flex-start", gap: 18 }]}>
+          {(["Ask", "Decide"] as const).map((k) => {
+            const on = (k === "Decide") === decide;
+            return (
+              <Pressable key={k} onPress={() => setDecide(k === "Decide")} accessibilityRole="tab" accessibilityState={{ selected: on }}>
+                <Text style={[st.link, on && { color: color.ink, textDecorationLine: "underline" }]}>{k}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      ) : null}
+
+      {decide ? <Decide /> : null}
+      {!aboutData && !decide ? (
         <View style={st.bar}>
           <Pressable onPress={() => setView(view === "list" ? "chat" : "list")} accessibilityRole="button">
             <Text style={st.link}>{view === "list" ? "‹ Back" : "Conversations"}</Text>
@@ -113,7 +129,7 @@ export default function Ask() {
         </View>
       ) : null}
 
-      {view === "list" ? (
+      {decide ? null : view === "list" ? (
         <ScrollView contentContainerStyle={{ padding: space.page }}>
           {list.loading && !list.data ? <Loading /> : null}
           {list.data && !list.data.length ? <Small>No conversations yet.</Small> : null}

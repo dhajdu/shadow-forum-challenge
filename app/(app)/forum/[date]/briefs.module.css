@@ -1,0 +1,12 @@
+/* "Decisions coming to forum" on a forum page. Tokens only. */
+.block { margin-top: var(--sp-32); border-top: var(--hair) solid var(--line); padding-top: var(--sp-20); }
+.label { margin: 0 0 var(--sp-12); font-size: var(--fs-xs); font-weight: 600; letter-spacing: var(--track-label); text-transform: uppercase; color: var(--muted); }
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-20); }
+.item { border-left: var(--sp-2) solid var(--amber); padding-left: var(--sp-16); }
+.who { font-size: var(--fs-sm); font-weight: 600; color: var(--amber); }
+.issue { margin: var(--sp-4) 0 var(--sp-10); font-size: var(--fs-lg); font-weight: 700; color: var(--ink); }
+.dl { margin: 0; display: flex; flex-direction: column; gap: var(--sp-8); }
+.pair dt { font-size: var(--fs-xs); color: var(--muted); text-transform: uppercase; letter-spacing: .12em; }
+.pair dd { margin: var(--sp-2) 0 0; font-size: var(--fs-base); color: var(--ink-soft); white-space: pre-wrap; line-height: 1.5; }
+.edit { display: inline-block; margin-top: var(--sp-10); font-size: var(--fs-sm); color: var(--blue); }
+.note { margin: var(--sp-16) 0 0; font-size: var(--fs-xs); color: var(--muted); }
