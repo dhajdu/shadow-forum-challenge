@@ -3,14 +3,14 @@
 // the method holds even if the model wanders. The words (questions, nudges,
 // turn budget) live in the decision_method_steps table.
 import type { DecisionStep } from "@/lib/database.types";
-import { EvError, checkPoints, checkProbabilities } from "@/lib/decide/ev";
+import { EvError, checkPGC, checkPoints } from "@/lib/decide/ev";
 import type { DecisionRecord } from "@/lib/decide/record";
 import type { Tier } from "@/lib/decide/sizing";
 
 export const ALL_STEPS: DecisionStep[] = ["noise", "goals", "points", "options", "odds", "premortem", "decide"];
 
 export const STEP_LABEL: Record<DecisionStep, string> = {
-  noise: "Noise",
+  noise: "Why", // key stays "noise": the why, with the emotion taken out
   goals: "Goals",
   points: "Points",
   options: "Options",
@@ -21,7 +21,7 @@ export const STEP_LABEL: Record<DecisionStep, string> = {
 
 const BY_TIER: Record<Tier, DecisionStep[]> = {
   1: ALL_STEPS,
-  2: ["goals", "points", "options", "odds", "decide"],
+  2: ["noise", "goals", "points", "options", "odds", "decide"],
   3: ["decide"],
 };
 
@@ -43,7 +43,10 @@ export function checkStep(r: DecisionRecord, step: DecisionStep): Check {
   const fail = (missing: string): Check => ({ ok: false, missing });
   switch (step) {
     case "noise":
-      return has(r.noise) ? { ok: true } : fail("Save a note of the story, the fear and what was ruled out (save_noise).");
+      if (r.tier === 1 && !has(r.noise)) return fail("Save the story the member is telling themselves and the fear underneath it (save_why, note).");
+      if (!has(r.why)) return fail("Ladder to the why: ask why it matters until the answer is a value or a need, then save it (save_why, why).");
+      if (!has(r.neutral)) return fail("Name any emotional triggers you heard, then have the member restate the decision without the emotion (save_why, triggers and neutral).");
+      return { ok: true };
     case "goals":
       return has(r.goals) ? { ok: true } : fail("Save what success looks like and which goals this serves and risks (save_goals).");
     case "points": {
@@ -62,15 +65,13 @@ export function checkStep(r: DecisionRecord, step: DecisionStep): Check {
       return { ok: true };
     }
     case "odds": {
-      if (r.tier === 2) {
-        const missing = r.options.filter((o) => o.gut == null || o.gut < 0 || o.gut > 1);
-        return missing.length ? fail(`No gut probability yet for: ${missing.map((o) => `"${o.label}"`).join(", ")}.`) : { ok: true };
-      }
       for (const o of r.options) {
-        const unscored = r.criteria.filter((c) => o.scores?.[c.id] == null);
-        if (unscored.length) return fail(`"${o.label}" has no 0–10 score for ${unscored.map((c) => `"${c.label}"`).join(", ")}.`);
+        if (r.tier === 1) {
+          const unscored = r.criteria.filter((c) => o.scores?.[c.id] == null);
+          if (unscored.length) return fail(`"${o.label}" has no 0–10 score for ${unscored.map((c) => `"${c.label}"`).join(", ")}.`);
+        }
         try {
-          checkProbabilities(o.outcomes ?? [], `"${o.label}"`);
+          checkPGC(o);
         } catch (e) {
           return fail((e as EvError).message);
         }
@@ -83,9 +84,12 @@ export function checkStep(r: DecisionRecord, step: DecisionStep): Check {
       return noSign.length ? fail(`Every risk needs an early sign; missing for "${noSign[0].risk}".`) : { ok: true };
     }
     case "decide": {
-      if (has(r.choice) && has(r.tripwire)) return { ok: true };
-      if (has(r.decidingFact)) return { ok: true };
-      return fail("A choice with a tripwire, or the one fact that would decide it (save_choice).");
+      if (has(r.decidingFact) && !has(r.choice)) return { ok: true };
+      if (!has(r.choice) || !has(r.tripwire)) return fail("A choice with a tripwire, or the one fact that would decide it (save_choice).");
+      if (has(r.why) && !has(r.servesWhy)) return fail(`Ask how the choice serves the why ("${r.why}") and save the answer (save_choice, serves_why).`);
+      if (r.triggers.length && !has(r.emotionCheck))
+        return fail(`Ask whether any of the feelings named earlier (${r.triggers.map((t) => t.trigger).join(", ")}) is driving this choice, and save the answer (save_choice, emotion_check).`);
+      return { ok: true };
     }
   }
 }

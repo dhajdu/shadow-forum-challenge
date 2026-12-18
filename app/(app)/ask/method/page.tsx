@@ -11,7 +11,7 @@ import s from "./method.module.css";
 
 const TIERS: { tier: Tier; when: string; how: string }[] = [
   { tier: 1, when: "Hard to undo, or over 10% of the company or your wealth at stake, or costly to undo with family affected.", how: "All seven steps, over days if you need them." },
-  { tier: 2, when: "Everything in between.", how: "Five steps, shortened: a few lines each, gut odds instead of a full table." },
+  { tier: 2, when: "Everything in between.", how: "Six steps, shortened: a few lines each, and the odds without the fit scores." },
   { tier: 3, when: "Easy to undo, under 1% at stake, family not affected.", how: "Two messages: what you pick, and what would make you change it." },
 ];
 
@@ -23,8 +23,20 @@ const FRAMEWORKS: { name: string; step: string; what: string; why: string }[] = 
     why: "Most decisions are two-way doors and deserve speed. The slow, careful process is kept for the few that are not.",
   },
   {
+    name: "Laddering to the why",
+    step: "Why",
+    what: "Ask why it matters, then why that matters, until the answer is a value or a need rather than a fact. Starts with: why now?",
+    why: "The stated reason is rarely the real one. A choice that serves the real reason holds up; Coach checks it against the why at the end.",
+  },
+  {
+    name: "Taking the emotion out",
+    step: "Why",
+    what: "Coach listens for fear, anger, pride, guilt, urgency, sunk cost and excitement, names what it hears, and asks you to say it again without the feeling.",
+    why: "Strong feelings shrink the options you can see and inflate the odds you give. The rest of the method weighs the calm version, and before you decide Coach asks whether any of those feelings is making the choice.",
+  },
+  {
     name: "Immunity to change",
-    step: "Noise",
+    step: "Why",
     what: "Surface the story you are telling yourself, the fear underneath, and the commitments you are quietly protecting.",
     why: "A hidden commitment (not disappointing someone, not looking foolish) can steer every later step without being named.",
   },
@@ -47,10 +59,10 @@ const FRAMEWORKS: { name: string; step: string; what: string; why: string }[] = 
     why: "Many poor decisions are a choice between too few options, often just yes or no.",
   },
   {
-    name: "Expected value and weighted fit",
+    name: "Expected value, simplified",
     step: "Odds",
-    what: "Score each option 0 to 10 on each thing that matters, then put rough odds on the best, likely and worst outcomes.",
-    why: "Fit shows which option suits your priorities; expected value shows what it is worth on average. When they disagree, that is the conversation worth having.",
+    what: "For each option: the probability it works, what you gain if it does, and what it costs either way. Expected value = probability × gain − cost. At tier 1 you also score each option 0 to 10 on what matters, for a weighted fit.",
+    why: "Putting a number on a hunch exposes it: an option that feels exciting can be worth less than it costs. When the money and the fit disagree, that is the conversation worth having.",
   },
   {
     name: "Premortem",
@@ -123,10 +135,19 @@ export default async function MethodPage() {
             </li>
             <li>
               <b>The server holds the step.</b> Coach cannot move on until the step&apos;s record is complete: points that add to
-              100, at least three options, odds that add up.
+              100, a why that reaches a value, at least three options, a probability, gain and cost for each.
             </li>
             <li>
-              <b>Code does the arithmetic.</b> Fit scores and expected values are calculated, never estimated by the AI.
+              <b>The why comes first.</b> Coach asks why the decision matters until it reaches the value underneath, and
+              checks your choice against it at the end.
+            </li>
+            <li>
+              <b>Emotion is named, then set aside.</b> When Coach hears fear, anger, pride or urgency, it says so and asks
+              you to put the point again without the feeling.
+            </li>
+            <li>
+              <b>Code does the arithmetic.</b> Expected value is probability × gain − cost, calculated, never estimated
+              by the AI.
             </li>
             <li>
               <b>Only you can read it.</b> Your decisions are encrypted and visible to you alone; admins cannot read them either. Nothing goes to

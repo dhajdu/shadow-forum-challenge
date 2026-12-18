@@ -205,7 +205,7 @@ function CardView({ card }: { card: Card }) {
         <Eyebrow>Options</Eyebrow>
         {card.rows.map((r) => (
           <Text key={r.id} style={st.cardText}>
-            {[r.label, r.fit != null ? `fit ${r.fit}` : null, r.ev != null ? `EV ${formatMoney(r.ev, card.unit)}` : null, r.gut != null ? `gut ${r.gut}/10` : null].filter(Boolean).join(" · ")}
+            {[r.label, r.fit != null ? `fit ${r.fit}` : null, r.p != null ? `${Math.round(r.p * 100)}%` : null, r.gain != null ? `gain ${formatMoney(r.gain, card.unit)}` : null, r.cost != null ? `cost ${formatMoney(-r.cost, card.unit)}` : null, r.ev != null ? `EV ${formatMoney(r.ev, card.unit)}` : null].filter(Boolean).join(" · ")}
           </Text>
         ))}
       </View>

@@ -45,3 +45,28 @@ export function softenAdvice(text: string): string {
 
 /** Legal, tax and medical questions get pointed to a professional (the prompt also says so). */
 export const PROFESSIONAL = "Worth asking a professional about that part.";
+
+/**
+ * Emotional triggers in what the member just wrote. Not a judgement and not a gate:
+ * the turn tells Coach what it heard, and Coach names it and asks for the point again
+ * without the feeling. Each entry is the trigger and the words that matched.
+ */
+const TRIGGERS: { trigger: string; re: RegExp }[] = [
+  { trigger: "fear", re: /\b(scared|afraid|terrified|frightened|panic(king)?|anxious|nervous|worried sick|can'?t afford to lose|lose everything)\b/i },
+  { trigger: "anger", re: /\b(angry|furious|pissed( off)?|livid|fed up|sick of|sick and tired|can'?t stand|hate (him|her|them|it|this))\b/i },
+  { trigger: "pride", re: /\b(prove (them|him|her|everyone|people) wrong|show (them|him|her|everyone)|look (stupid|weak|like a failure)|lose face|humiliat\w*|embarrass\w*)\b/i },
+  { trigger: "revenge", re: /\b(revenge|get back at|teach (them|him|her) a lesson|make (them|him|her) pay)\b/i },
+  { trigger: "guilt", re: /\b(guilty|i owe (it to )?(them|him|her)|let (them|him|her|everyone|the \w+|my \w+) down|obligat\w+|feel bad)\b/i },
+  { trigger: "urgency", re: /\b(now or never|before it'?s too late|miss (out|the boat)|everyone else is|have to (act|move|decide) (now|today)|running out of time)\b/i },
+  { trigger: "sunk cost", re: /\b(already (spent|invested|put in|sunk)|too far (in|down)|can'?t waste|wasted (all )?(that|those|the) (money|years|time))\b/i },
+  { trigger: "excitement", re: /\b(no[- ]brainer|can'?t (lose|miss)|dream (deal|come true)|perfect opportunity|once in a lifetime|so excited)\b/i },
+];
+
+export function detectTriggers(text: string): { trigger: string; heard: string }[] {
+  const out: { trigger: string; heard: string }[] = [];
+  for (const { trigger, re } of TRIGGERS) {
+    const m = text.match(re);
+    if (m) out.push({ trigger, heard: m[0] });
+  }
+  return out;
+}

@@ -49,6 +49,9 @@ type Record_ = {
   step: string;
   unit: string;
   noise: string | null;
+  why: string | null;
+  triggers: { trigger: string; heard: string }[];
+  neutral: string | null;
   goals: string | null;
   criteria: { id: string; label: string; points: number }[];
   options: { id: string; label: string; fresh?: boolean }[];
@@ -56,6 +59,8 @@ type Record_ = {
   choice: string | null;
   tripwire: string | null;
   decidingFact: string | null;
+  servesWhy: string | null;
+  emotionCheck: string | null;
   reviewOn: string | null;
   recovery: number | null;
   outcome: string | null;
@@ -64,7 +69,7 @@ type Record_ = {
 };
 type Detail = { decision: Record_; items: Item[]; steps: { key: string; label: string }[]; progress: { index: number; total: number }; table: Row[] | null; resumeDue: boolean };
 
-const STEP_NAMES: Record<string, string> = { noise: "Noise", goals: "Goals", points: "Points", options: "Options", odds: "Odds", premortem: "Premortem", decide: "Decide" };
+const STEP_NAMES: Record<string, string> = { noise: "Why", goals: "Goals", points: "Points", options: "Options", odds: "Odds", premortem: "Premortem", decide: "Decide" };
 const day = (iso: string | null) =>
   iso ? new Date(`${iso.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "";
 
@@ -176,7 +181,7 @@ function List({ onNew, onOpen }: { onNew: () => void; onOpen: (id: string) => vo
         )}
       </details>
       <p className={s.credit}>
-        Where the thinking comes from: one-way and two-way doors, the 100-point weighting of what matters, expected value, the premortem, and judging a decision apart from
+        Where the thinking comes from: one-way and two-way doors, asking why until you reach what really matters, setting emotion aside, the 100-point weighting of what matters, expected value (probability × gain − cost), the premortem, and judging a decision apart from
         its outcome. Widely published decision methods. <a href="/ask/method">How Coach works</a>
       </p>
     </div>
@@ -492,37 +497,43 @@ function OptionsTable({ rows, tier, unit }: { rows: Row[]; tier: number; unit: s
         <thead>
           <tr>
             <th>Option</th>
-            {tier === 2 ? <th className={s.num}>Gut</th> : <><th className={s.num}>Fit</th><th className={s.num}>EV</th></>}
+            <th className={s.num}>Odds</th>
+            <th className={s.num}>Gain</th>
+            <th className={s.num}>Cost</th>
+            {tier !== 2 && <th className={s.num}>Fit</th>}
+            <th className={s.num}>EV</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((r) => (
             <tr key={r.id}>
               <td>{r.label}</td>
-              {tier === 2 ? (
-                <td className={s.num}>{r.gut != null ? `${Math.round(r.gut * 100)}%` : "–"}</td>
-              ) : (
-                <>
-                  <td className={s.num}>{r.fit != null ? r.fit.toFixed(1) : "–"}</td>
-                  <td className={s.num}>{r.ev != null ? formatMoney(r.ev, unit) : "–"}</td>
-                </>
-              )}
+              <td className={s.num}>{r.p != null ? `${Math.round(r.p * 100)}%` : "–"}</td>
+              <td className={s.num}>{r.gain != null ? formatMoney(r.gain, unit) : "–"}</td>
+              <td className={s.num}>{r.cost != null ? formatMoney(-r.cost, unit) : "–"}</td>
+              {tier !== 2 && <td className={s.num}>{r.fit != null ? r.fit.toFixed(1) : "–"}</td>}
+              <td className={s.num}>{r.ev != null ? formatMoney(r.ev, unit) : "–"}</td>
             </tr>
           ))}
         </tbody>
       </table>
-      {tier !== 2 && <p className={s.foot}>Fit is out of 10, weighted by your points. EV is the odds-weighted outcome.</p>}
+      <p className={s.foot}>
+        EV = odds × gain − cost{tier !== 2 ? ". Fit is out of 10, weighted by your points" : ""}.
+      </p>
     </div>
   );
 }
 
 function RecordView({ d, onDelete, onChanged }: { d: Detail; onDelete: (onlyChat: boolean) => void; onChanged: () => void }) {
   const r = d.decision;
-  const empty = !r.noise && !r.goals && !r.criteria.length && !r.options.length && !r.premortem.length && !r.choice && !r.decidingFact;
+  const empty = !r.why && !r.noise && !r.goals && !r.criteria.length && !r.options.length && !r.premortem.length && !r.choice && !r.decidingFact;
   return (
     <div className={s.record}>
       {empty && <p className="note-line">Nothing in the record yet. Coach fills it in as you talk.</p>}
-      {r.noise && <Field label="Noise" text={r.noise} />}
+      {r.why && <Field label="Why it matters" text={r.why} />}
+      {r.noise && <Field label="The story" text={r.noise} />}
+      {r.triggers.length > 0 && <Field label="Feelings named" text={r.triggers.map((t) => `${t.trigger}${t.heard ? `: “${t.heard}”` : ""}`).join("\n")} />}
+      {r.neutral && <Field label="Without the emotion" text={r.neutral} />}
       {r.goals && <Field label="Goals" text={r.goals} />}
       {r.criteria.length > 0 && (
         <section>
@@ -539,6 +550,8 @@ function RecordView({ d, onDelete, onChanged }: { d: Detail; onDelete: (onlyChat
       {!d.table && r.options.length > 0 && <Field label="Options" text={r.options.map((o) => `${o.label}${o.fresh ? " (new)" : ""}`).join("\n")} />}
       {r.premortem.length > 0 && <Field label="Premortem" text={r.premortem.map((x) => `${x.risk}${x.sign ? `. Sign: ${x.sign}` : ""}`).join("\n")} />}
       {r.choice && <Field label="I decided" text={r.choice} />}
+      {r.servesWhy && <Field label="How it serves the why" text={r.servesWhy} />}
+      {r.emotionCheck && <Field label="Emotion check" text={r.emotionCheck} />}
       {r.tripwire && <Field label="Tripwire" text={r.tripwire} />}
       {r.decidingFact && <Field label="What would decide it" text={r.decidingFact} />}
       {r.recovery != null && <Field label="Recovery when you decided" text={`${r.recovery}% · ${band(r.recovery)}`} />}

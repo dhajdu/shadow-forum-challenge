@@ -8,10 +8,13 @@ export type Option = {
   label: string;
   fresh?: boolean; // one the member had not thought of
   scores?: Record<string, number>; // criterion id → 0..10
-  outcomes?: Outcome[];
-  gut?: number; // tier 2: probability it works, 0..1
+  p?: number; // probability it works, 0..1
+  gain?: number; // what it gains if it works, in the decision's currency
+  cost?: number; // what it costs either way, 0 or more
+  outcomes?: Outcome[]; // legacy (before 0043): best/likely/worst
+  gut?: number; // legacy (before 0043): tier 2 probability it works
 };
-export type Row = { id: string; label: string; fit: number | null; ev: number | null; gut: number | null };
+export type Row = { id: string; label: string; fit: number | null; ev: number | null; p: number | null; gain: number | null; cost: number | null };
 
 export class EvError extends Error {}
 
@@ -51,9 +54,25 @@ export function fit(option: Option, criteria: Criterion[]): number {
   return round(sum / 100, 1);
 }
 
-/** Expected value: the probability-weighted value of the outcomes. */
+/** Checks one option's probability, gain and cost; throws with what is wrong. */
+export function checkPGC(option: Pick<Option, "label" | "p" | "gain" | "cost">): void {
+  const { label, p, gain, cost } = option;
+  if (p == null || !Number.isFinite(p) || p < 0 || p > 1) throw new EvError(`"${label}" needs a probability it works, between 0 and 1.`);
+  if (gain == null || !Number.isFinite(gain)) throw new EvError(`"${label}" needs a gain if it works.`);
+  if (cost == null || !Number.isFinite(cost) || cost < 0) throw new EvError(`"${label}" needs a cost (0 or more).`);
+}
+
+/**
+ * Expected value, simplified: probability × gain − cost. The cost is paid whether or
+ * not the option works; the gain only arrives if it does. Decisions from before this
+ * formula keep their best/likely/worst outcomes and are valued the old way.
+ */
 export function expectedValue(option: Option): number {
-  const outcomes = option.outcomes ?? [];
+  if (option.p != null || option.gain != null || option.cost != null || !option.outcomes?.length) {
+    checkPGC(option);
+    return round(option.p! * option.gain! - option.cost!, 2);
+  }
+  const outcomes = option.outcomes;
   checkProbabilities(outcomes, `"${option.label}"`);
   for (const o of outcomes) if (!Number.isFinite(o.value)) throw new EvError(`"${option.label}": every outcome needs a value.`);
   return round(outcomes.reduce((a, o) => a + o.p * o.value, 0), 2);
@@ -74,8 +93,10 @@ export function optionsTable(criteria: Criterion[], options: Option[]): Row[] {
     try {
       ev = expectedValue(o);
     } catch {}
-    const gut = o.gut != null && Number.isFinite(o.gut) && o.gut >= 0 && o.gut <= 1 ? o.gut : null;
-    return { id: o.id, label: o.label, fit: f, ev, gut };
+    const prob = o.p ?? o.gut;
+    const p = prob != null && Number.isFinite(prob) && prob >= 0 && prob <= 1 ? prob : null;
+    const num = (n: number | undefined) => (n != null && Number.isFinite(n) ? n : null);
+    return { id: o.id, label: o.label, fit: f, ev, p, gain: num(o.gain), cost: num(o.cost) };
   });
 }
 
