@@ -143,6 +143,7 @@ Global classes in `app/globals.css` unless noted. Copy these.
 | Options table | `OptionsTable` in `Decide.tsx` (`.table`) | Option, fit out of 10 and expected value (tier 2: gut probability); numbers from `lib/decide/ev.ts`, tabular |
 | Forum brief | `BriefPanel` in `Decide.tsx`; `ForumBriefs.tsx`, `briefs.module.css` on `/forum/[date]` | Editor: one labelled field per brief part (`.form`). On the forum page: "Decisions coming to forum", author in `--amber`, issue bold, amber left rule |
 | Look-back | `LookBackForm` in `Decide.tsx` | What happened, then outcome and process rated 1–5 apart (`.tap` buttons), with a one-line verdict |
+| How Coach works | `app/(app)/ask/method/page.tsx`, `method.module.css`; info link `.info` in `ask.module.css` | Reading page: rules with amber left rules, tier table, the seven steps from the method library, frameworks in a hairline grid |
 | Empty state | `.trend-empty` | Centered muted line |
 
 Page-specific layout lives in CSS modules next to the page (`app/me/me.module.css`, `app/race/race.module.css`, `app/rider/[id]/rider.module.css`, `components/RaceBoard.module.css`). Those must use tokens too.

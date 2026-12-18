@@ -73,3 +73,4 @@
 .briefRow { display: flex; justify-content: space-between; align-items: center; padding: var(--sp-8) var(--sp-2); font-size: var(--fs-md); color: var(--ink-soft); }
 .record > :global(.btn-ghost) { align-self: flex-start; }
 .form textarea { font: inherit; resize: vertical; }
+.credit a { color: var(--blue); text-decoration: none; white-space: nowrap; }
