@@ -130,6 +130,7 @@ Global classes in `app/globals.css` unless noted. Copy these.
 | Tag | `.tag.planned` / `.founding` / `.admin` / `.left` | Small status labels |
 | Markdown | `components/Markdown.tsx` (`.prose`) | Agenda and library text, text nodes only |
 | Agenda editor | `app/(app)/forum/[date]/AgendaEditor.tsx`, `editor.module.css` | Admins: Parking Lot topic, purpose, learnings and full-text forms under a forum's recap |
+| Run sheet | `app/(app)/forum/[date]/ForumPlan.tsx` (`.timeline`, `.planBody` in `recap.module.css`) | A coming forum's agenda: start time in blue, title, minutes and owner, details open; starters and after-forum beside it |
 | Race board | `components/RaceBoard.tsx` | Lanes, medals, runners |
 | Goal progress | `components/GoalProgress.tsx` (`.goalprog`) | Business goal card body |
 | Goal contest | `app/(app)/contest/GoalBoard.tsx`, `goalboard.module.css` | Leaderboard (`.ladder` table), check-in form and history, season rules form |

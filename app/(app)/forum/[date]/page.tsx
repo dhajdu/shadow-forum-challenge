@@ -11,6 +11,7 @@ import { decisionsConfigured } from "@/lib/decide/crypto";
 import { briefsForMeeting } from "@/lib/decide/forum";
 import { AgendaEditor } from "./AgendaEditor";
 import { ForumBriefs } from "./ForumBriefs";
+import { getPlan, hasPlan, PlanAside, RunSheet } from "./ForumPlan";
 import { ParkingLot } from "../ParkingLot";
 import r from "../recap.module.css";
 
@@ -27,6 +28,10 @@ export default async function AgendaPage({ params }: { params: Promise<{ date: s
   const parking = recap ? visibleParking(recap.parking, viewer.forum_joined_on, viewer.is_founding) : [];
   const place = m.place ?? recap?.place ?? null;
   const total = recap?.sections.reduce((a, x) => a + (x.minutes ?? 0), 0) ?? 0;
+  // until the recap has sections (a topic can be parked before the forum), show the plan
+  const loaded = recap?.sections.length ? null : await getPlan(db, m.id);
+  const plan = loaded && hasPlan(loaded) ? loaded : null;
+  const purpose = recap?.purpose ?? loaded?.theme ?? null;
   // admins write the notes here; the database checks again on save
   const editor = viewer.is_admin ? await agendaEditorData(db, m.id) : null;
   const present = editor ? await membersAt(db, m.held_on) : [];
@@ -44,8 +49,9 @@ export default async function AgendaPage({ params }: { params: Promise<{ date: s
           {weekdayDay(m.held_on)} {m.held_on.slice(0, 4)}
           {m.starts_at ? ` · ${timeOf(m.starts_at, forum.timeZone)}` : ""}
           {place ? ` · ${place}` : ""}
+          {loaded?.host ? ` · Host: ${loaded.host}` : ""}
         </p>
-        {recap?.purpose && <blockquote className={r.purpose}>{recap.purpose}</blockquote>}
+        {purpose && <blockquote className={r.purpose}>{purpose}</blockquote>}
         <div className="actions-row">
           <Link href={`/ask?meeting=${m.id}`} className="btn inline">Ask AI about this forum</Link>
           {m.files.map((f) =>
@@ -56,31 +62,38 @@ export default async function AgendaPage({ params }: { params: Promise<{ date: s
         </div>
       </header>
 
-      {!recap ? (
-        <p className="note-line">{m.status === "planned" ? "The recap is added after the forum." : "No agenda for this forum."}</p>
+      {!recap && !plan ? (
+        <p className="note-line">{m.status === "planned" ? "The agenda is not set yet." : "No agenda for this forum."}</p>
       ) : (
         <div className={r.cols}>
           <section className={r.flow} aria-label="The forum">
             <h3 className={r.label}>The forum{total ? ` · ${Math.floor(total / 60)}h${total % 60 ? ` ${total % 60}m` : ""}` : ""}</h3>
-            <ol className={r.timeline}>
-              {recap.sections.map((x, i) => (
-                <li key={i} className={r.step}>
-                  <span className={r.mins}>{x.minutes ? `${x.minutes}′` : ""}</span>
-                  <details className={r.stepBody} open={i < 1}>
-                    <summary>{x.title}</summary>
-                    {x.body ? <Markdown text={x.body} /> : null}
-                  </details>
-                </li>
-              ))}
-            </ol>
+            {plan ? (
+              <RunSheet items={plan.items} />
+            ) : (
+              <ol className={r.timeline}>
+                {recap?.sections.map((x, i) => (
+                  <li key={i} className={r.step}>
+                    <span className={r.mins}>{x.minutes ? `${x.minutes}′` : ""}</span>
+                    <details className={r.stepBody} open={i < 1}>
+                      <summary>{x.title}</summary>
+                      {x.body ? <Markdown text={x.body} /> : null}
+                    </details>
+                  </li>
+                ))}
+              </ol>
+            )}
           </section>
 
           <aside className={r.side}>
-            <section>
-              <h3 className={r.label}>Topics</h3>
-              <ParkingLot groups={parking} />
-            </section>
-            {recap.learnings.length > 0 && (
+            {plan && <PlanAside plan={plan} />}
+            {recap && (
+              <section>
+                <h3 className={r.label}>Topics</h3>
+                <ParkingLot groups={parking} />
+              </section>
+            )}
+            {recap && recap.learnings.length > 0 && (
               <section>
                 <h3 className={r.label}>Learnings</h3>
                 <ol className={r.learnings}>

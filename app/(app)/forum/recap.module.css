@@ -23,6 +23,14 @@
 .stepBody :global(.prose) { padding-bottom: var(--sp-16); font-size: var(--fs-md); }
 .stepBody :global(.prose ul ul) { margin-top: var(--sp-4); color: var(--muted); }
 
+/* Run sheet of a coming forum (ForumPlan.tsx): always open, start time in the left column */
+.planBody { padding: var(--sp-14) 0; min-width: 0; }
+.planTitle { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-12); font-size: var(--fs-lg); }
+.planTitle b { font-weight: 600; }
+.planTitle small { flex: none; font-size: var(--fs-sm); color: var(--muted); font-variant-numeric: tabular-nums; }
+.planBody :global(.prose) { padding-top: var(--sp-6); font-size: var(--fs-md); }
+.after { padding-top: var(--sp-12); font-size: var(--fs-base); line-height: 1.5; color: var(--ink-soft); }
+
 .side { display: flex; flex-direction: column; gap: var(--sp-32); position: sticky; top: var(--sp-24); }
 @media (max-width: 960px) { .side { position: static; } }
 
